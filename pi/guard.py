@@ -35,7 +35,7 @@ BLOCK_S = 30             # kernel block length, then nftables removes the IP by 
 TABLE, SET = "mehfooz_guard", "blocked"
 HERE = os.path.dirname(os.path.abspath(__file__))
 EVENT_LOG = os.path.join(HERE, "..", "data", "guard_events.jsonl")   # git-ignored
-PRINT_SLOW = 5           # print every packet while a source has <= 5 in the window
+PRINT_SLOW = 20          # print every packet while a source has <= 20 in the window
 PRINT_EVERY = 500        # while flooding, print 1 packet in 500
 
 COLOUR = sys.stdout.isatty() or os.environ.get("FORCE_COLOR")
