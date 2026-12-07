@@ -1,0 +1,6 @@
+aiocoap==0.4.17
+lakers-python==0.6.2
+cbor2==6.3.0
+cbor-diag==1.2.0
+filelock==4.3.3
+# cryptography comes from the Debian package (python3-cryptography)

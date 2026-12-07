@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=2 Truck node - live log
+Comment=Encrypted readings the Pi sends to the laptop server
+Exec=lxterminal --geometry=150x30 -t "Mehfooz truck node (Pi)" -e bash -c '@REPO@/pi/show_node_log.sh'
+Icon=utilities-system-monitor
+Terminal=false

@@ -1,0 +1,15 @@
+[Unit]
+Description=Mehfooz Cargo truck node (EDHOC + OSCORE readings to the laptop)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=@REPO@
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-@REPO@/pi/node.env
+ExecStart=@REPO@/.venv/bin/python pi/node.py --hop ${HOP} --interval 5
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mehfooz Cargo · live testbed</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --line:#262d36; --text:#e6e9ee; --mute:#8b95a3;
+    --ok:#3fb68b; --bad:#e5534b; --warn:#d4a72c; --acc:#4c9be8; --b:#c678dd;
+    --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line)}
+  header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px}
+  header h1 .ur{font-size:20px;margin-right:6px}
+  .pill{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+  .pill.live{color:var(--ok);border-color:#24533f}
+  .pill.dead{color:var(--bad);border-color:#5b2523}
+  .pill.sim{color:var(--warn);border-color:#5a4a1a}
+  .spacer{flex:1}
+  main{padding:18px 24px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card h2{margin:0 0 10px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.8px}
+  .metric{grid-column:span 2}
+  .metric .v{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+  .metric .u{font-size:13px;color:var(--mute);margin-left:4px}
+  .metric .s{font-size:12px;color:var(--mute);margin-top:2px}
+  .chart{grid-column:span 8}
+  .sec{grid-column:span 4}
+  .hop{grid-column:span 8}
+  .ctl{grid-column:span 4}
+  svg{width:100%;height:220px;display:block}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:6px}
+  .legend i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
+  .counts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .count{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .count .n{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+  .count .l{font-size:12px;color:var(--mute)}
+  .count.ok .n{color:var(--ok)} .count.bad .n{color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+  td{padding:6px 8px;border-bottom:1px solid #1d232b;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.hex{font-family:var(--mono);color:#9aa5b1}
+  td.note{color:var(--warn);white-space:normal}
+  tr.dn td:first-child{border-left:2px solid var(--acc)}
+  tr.up td:first-child{border-left:2px solid #3a4452}
+  .tag{font-family:var(--mono);font-size:11.5px;padding:1px 6px;border-radius:4px;background:#1f2630}
+  .explain{font-size:12.5px;color:var(--mute);margin:0 0 10px}
+  .explain b{color:var(--text);font-weight:500}
+  button{font:inherit;font-size:13px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);
+         background:#1c232c;color:var(--text);cursor:pointer;width:100%;text-align:left;margin-bottom:8px}
+  button:hover{border-color:#3a4452;background:#212933}
+  button .k{color:var(--bad);font-weight:600}
+  #ctlmsg{font-size:12.5px;color:var(--warn);min-height:18px;margin:2px 0 12px}
+  .feed{max-height:230px;overflow:auto;font-size:12.5px}
+  .feed div{padding:5px 0;border-bottom:1px solid #1d232b}
+  .feed .t{color:var(--mute);font-family:var(--mono);margin-right:8px}
+  .k-tamper,.k-replay,.k-plain,.k-decode,.k-flood{color:var(--bad)}
+  .k-echo{color:var(--mute)} .k-attack-demo{color:var(--warn)}
+  @media (max-width:1100px){.metric{grid-column:span 4}.chart,.sec,.hop,.ctl{grid-column:span 12}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="ur">محفوظ</span>Mehfooz Cargo · live testbed</h1>
+  <span class="pill sim">sensor values SIMULATED · Pi CPU temp real</span>
+  <span class="spacer"></span>
+  <span class="pill" id="alg">OSCORE · AES-CCM-16-64-128</span>
+  <span class="pill" id="live">waiting for truck node…</span>
+</header>
+<main>
+  <div class="card metric"><h2>Compartment A</h2><div><span class="v" id="ta">–</span><span class="u">°C</span></div><div class="s">target 2–8 °C</div></div>
+  <div class="card metric"><h2>Compartment B</h2><div><span class="v" id="tb">–</span><span class="u">°C</span></div><div class="s">target 2–8 °C</div></div>
+  <div class="card metric"><h2>Humidity</h2><div><span class="v" id="hu">–</span><span class="u">%</span></div><div class="s">&nbsp;</div></div>
+  <div class="card metric"><h2>Door</h2><div><span class="v" id="door">–</span></div><div class="s" id="doors">&nbsp;</div></div>
+  <div class="card metric"><h2>Pi 4 CPU</h2><div><span class="v" id="cpu">–</span><span class="u">°C</span></div><div class="s">real reading</div></div>
+  <div class="card metric"><h2>Log #</h2><div><span class="v" id="seq">–</span></div><div class="s" id="pos">&nbsp;</div></div>
+
+  <div class="card chart">
+    <h2>Compartment temperatures (last 60 logs, decrypted at the server)</h2>
+    <svg id="svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
+    <div class="legend"><span><i style="background:var(--acc)"></i>Compartment A</span><span><i style="background:var(--b)"></i>Compartment B</span><span><i style="background:#24533f"></i>2–8 °C band</span></div>
+  </div>
+
+  <div class="card sec">
+    <h2>Server · OSCORE checks</h2>
+    <div class="counts">
+      <div class="count ok"><div class="n" id="c_acc">0</div><div class="l">accepted + stored</div></div>
+      <div class="count bad"><div class="n" id="c_tam">0</div><div class="l">rejected: tampered</div></div>
+      <div class="count bad"><div class="n" id="c_rep">0</div><div class="l">rejected: replayed</div></div>
+      <div class="count bad"><div class="n" id="c_pla">0</div><div class="l">rejected: not encrypted</div></div>
+    </div>
+    <p class="explain" style="margin-top:10px" id="echo"></p>
+  </div>
+
+  <div class="card hop">
+    <h2>What the untrusted hop sees</h2>
+    <p class="explain">The hop has <b>no key</b>. It sees the CoAP header, the OSCORE option (<b>key id</b> + <b>sequence number</b>) and the size. The log itself is <b>ciphertext + tag</b>.</p>
+    <table><thead><tr><th>time</th><th>direction</th><th>type</th><th>code</th><th>msg id</th><th>kid</th><th>seq</th><th>bytes</th><th>encrypted part (first 12 bytes)</th><th></th></tr></thead>
+    <tbody id="pk"></tbody></table>
+  </div>
+
+  <div class="card ctl">
+    <h2>Attack demo · hop turns malicious</h2>
+    <p class="explain">Runs only on our own devices. The server must reject both.</p>
+    <button onclick="act('tamper')"><span class="k">Tamper</span> · flip 1 bit in the next log</button>
+    <button onclick="act('replay')"><span class="k">Replay</span> · resend an old log</button>
+    <div id="ctlmsg"></div>
+    <h2>Alerts + security events</h2>
+    <div class="feed" id="feed"></div>
+  </div>
+</main>
+<script>
+const HOP = "http://127.0.0.1:8081";
+const $ = id => document.getElementById(id);
+const hhmmss = t => new Date(t*1000).toLocaleTimeString([], {hour12:false});
+
+async function act(what){
+  $("ctlmsg").textContent = "…";
+  try { const r = await fetch(`${HOP}/${what}`, {method:"POST"}); const j = await r.json(); $("ctlmsg").textContent = j.msg; }
+  catch(e){ $("ctlmsg").textContent = "hop not reachable"; }
+}
+
+function chart(rs){
+  const W=800,H=220,lo=0,hi=10, y=v=>H-(v-lo)/(hi-lo)*H;
+  const n=Math.max(rs.length-1,1), x=i=>i/n*W;
+  const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${rs.map((r,i)=>`${x(i)},${y(r.reading[k])}`).join(" ")}"/>`;
+  let g=`<rect x="0" y="${y(8)}" width="${W}" height="${y(2)-y(8)}" fill="#1a3a2d" opacity=".55"/>`;
+  for(const v of [0,2,4,6,8,10]) g+=`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#262d36"/><text x="4" y="${y(v)-3}" fill="#6b7480" font-size="11">${v}°</text>`;
+  $("svg").innerHTML = g + (rs.length? line("temp_a_c","#4c9be8")+line("temp_b_c","#c678dd") : "");
+}
+
+async function tick(){
+  let s=null, h=null;
+  try { s = await (await fetch("/api/state")).json(); } catch(e){}
+  try { h = await (await fetch(`${HOP}/state`)).json(); } catch(e){}
+  if(s){
+    const rs=s.readings, last=rs[rs.length-1];
+    if(last){
+      const r=last.reading, age=Date.now()/1000-last.rx;
+      $("ta").textContent=r.temp_a_c.toFixed(1); $("tb").textContent=r.temp_b_c.toFixed(1);
+      $("hu").textContent=r.humidity_pct.toFixed(0); $("cpu").textContent=r.pi_cpu_c ?? "–";
+      $("door").textContent=r.door_open?"OPEN":"closed"; $("door").style.color=r.door_open?"var(--bad)":"";
+      $("seq").textContent=r.seq; $("pos").textContent=`${last.plain_bytes} B before encryption`;
+      $("doors").textContent=`GPS ${r.lat.toFixed(4)}, ${r.lon.toFixed(4)} (sim)`;
+      const live=$("live"); live.textContent= age<15?`truck node live · ${age.toFixed(0)} s ago`:`no log for ${age.toFixed(0)} s`;
+      live.className="pill "+(age<15?"live":"dead");
+    }
+    chart(rs);
+    const c=s.counts; $("c_acc").textContent=c.accepted; $("c_tam").textContent=c.tampered;
+    $("c_rep").textContent=c.replayed; $("c_pla").textContent=c.unprotected;
+    $("echo").textContent = c.echo_challenge? `${c.echo_challenge} Echo freshness check(s) on first contact (normal after a restart).` : "";
+  }
+  if(h){
+    $("pk").innerHTML = h.packets.slice().reverse().map(p=>{
+      const o=p.oscore||{}, dn=p.dir==="node->server";
+      return `<tr class="${dn?"dn":"up"}"><td>${hhmmss(p.t)}</td><td>${dn?"truck → server":"server → truck"}</td>
+        <td><span class="tag">${p.type??"?"}</span></td><td>${p.code??"?"}</td><td>${p.mid??""}</td>
+        <td>${o.kid??""}</td><td>${o.seq??""}</td><td>${p.bytes}</td><td class="hex">${p.payload_head??""}</td>
+        <td class="note">${p.note||""}</td></tr>`;}).join("");
+  }
+  const items=[...(s?s.events:[]),...(h?h.alerts:[])].sort((a,b)=>b.t-a.t).slice(0,25);
+  $("feed").innerHTML = items.map(e=>`<div><span class="t">${hhmmss(e.t)}</span><span class="k-${e.kind}">${e.kind}</span> · ${e.detail}</div>`).join("") || '<div style="color:var(--mute)">no events yet</div>';
+}
+setInterval(tick, 1000); tick();
+</script>
+</body>
+</html>

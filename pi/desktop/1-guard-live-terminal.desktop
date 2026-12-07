@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=1 Flood guard - live terminal
+Comment=Run pi/guard.py in a terminal and watch it detect and block floods
+Exec=lxterminal --geometry=150x42 -t "Mehfooz flood guard (Pi)" -e bash -c '@REPO@/pi/run_guard_in_terminal.sh; read -p "press Enter to close"'
+Icon=utilities-terminal
+Terminal=false

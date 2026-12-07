@@ -1,0 +1,11 @@
+[Unit]
+Description=Mehfooz Cargo flood guard (UDP 5683, nftables block, live stream on 8096)
+After=network-online.target
+
+[Service]
+WorkingDirectory=@REPO@
+ExecStart=/usr/bin/python3 -u @REPO@/pi/guard.py
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

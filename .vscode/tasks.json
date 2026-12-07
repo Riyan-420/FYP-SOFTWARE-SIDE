@@ -1,0 +1,100 @@
+{
+  // Terminal > Run Task...  Same file on the laptop (Windows) and on the Pi (Linux).
+  "version": "2.0.0",
+  "inputs": [
+    { "id": "mode", "type": "pickString", "description": "Attack", "default": "coap_flood",
+      "options": ["coap_flood", "udp_flood", "low_rate", "single"] },
+    { "id": "rate", "type": "promptString", "description": "Packets per second (max 5000)", "default": "2000" },
+    { "id": "secs", "type": "promptString", "description": "Seconds (max 60)", "default": "10" }
+  ],
+  "tasks": [
+    {
+      "label": "DEMO 1: raw terminal (Pi guard + laptop attacker)",
+      "dependsOn": ["Pi: flood guard live", "Laptop: attacker terminal"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Pi: flood guard live",
+      "type": "shell",
+      "windows": { "command": "ssh -t mehfooz-node ~/Desktop/FYP-SOFTWARE-SIDE/pi/run_guard_in_terminal.sh" },
+      "linux": { "command": "${workspaceFolder}/pi/run_guard_in_terminal.sh" },
+      "isBackground": true,
+      "presentation": { "group": "demo", "panel": "dedicated", "reveal": "always", "focus": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "Laptop: attacker terminal",
+      "type": "shell",
+      "windows": { "command": "Write-Host 'Laptop attacker ready. Run an attack, e.g.:' -ForegroundColor Red; Write-Host '  .venv\\Scripts\\python attacker\\flood.py --mode coap_flood --rate 2000 --seconds 10'; Write-Host '  .venv\\Scripts\\python attacker\\flood.py --mode low_rate'; Write-Host '  .venv\\Scripts\\python attacker\\flood.py --mode single'" },
+      "linux": { "command": "echo 'The attacker runs on the laptop, not on the Pi.'" },
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "group": "demo", "panel": "dedicated", "reveal": "always", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Laptop: run one flood attack",
+      "type": "shell",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe attacker\\flood.py --mode ${input:mode} --rate ${input:rate} --seconds ${input:secs}" },
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "group": "demo", "panel": "dedicated", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "DEMO 2: attack console (web, code + both sides)",
+      "type": "shell",
+      "windows": { "command": "Start-Process http://127.0.0.1:8095; ${workspaceFolder}\\.venv\\Scripts\\python.exe attacker\\attack_console.py --pi mehfooz-node.local" },
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "DEMO 3: web app (server + hop + dashboard)",
+      "dependsOn": ["Laptop: server", "Laptop: hop"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Laptop: server",
+      "type": "shell",
+      "windows": { "command": "Start-Process http://127.0.0.1:8080; ${workspaceFolder}\\.venv\\Scripts\\python.exe server\\server.py" },
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "group": "laptop", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Laptop: hop",
+      "type": "shell",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe server\\hop.py" },
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "group": "laptop", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Laptop: crypto attack tests (tamper, replay, plaintext, rogue, old session)",
+      "type": "shell",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe attacker\\attack_tests.py" },
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pi: truck node live log",
+      "type": "shell",
+      "windows": { "command": "ssh -t mehfooz-node ~/Desktop/FYP-SOFTWARE-SIDE/pi/show_node_log.sh" },
+      "linux": { "command": "${workspaceFolder}/pi/show_node_log.sh" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Sync: push to GitHub and update the Pi",
+      "type": "shell",
+      "windows": { "command": "powershell -ExecutionPolicy Bypass -File scripts\\sync_pi.ps1" },
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# secrets and local state: never commit
+keys/
+data/
+pi/node.env
+*.db
+*.key
+# python
+.venv/
+__pycache__/
+*.pyc

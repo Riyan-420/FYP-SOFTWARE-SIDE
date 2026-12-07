@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mehfooz Cargo · live flood test</title>
+<style>
+:root{
+  --bg:#0a0e13; --panel:#10161e; --panel2:#0d1219; --line:#1e2935; --text:#d8e0e8; --muted:#7c8a98; --dim:#4a5866;
+  --red:#ff5a4e; --red2:#7a2420; --teal:#2fd3b8; --teal2:#124c44; --amber:#f6a623; --amber2:#5c3d0c; --blue:#5aa9ff;
+  --mono:"JetBrains Mono","Cascadia Mono",Consolas,monospace; --sans:"Segoe UI",Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--sans)}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line)}
+header h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.2px}
+header h1 span{color:var(--muted);font-weight:400}
+.chips{margin-left:auto;display:flex;gap:8px}
+.chip{font:11px var(--mono);padding:3px 8px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+.chip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dim);margin-right:6px;vertical-align:1px}
+.chip.on i{background:var(--teal);box-shadow:0 0 6px var(--teal)}
+.chip.bad i{background:var(--red)}
+main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(360px,1.15fr) minmax(330px,1fr);gap:12px;padding:12px 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.panel h2 small{font:11px var(--mono);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:auto}
+.atk h2{color:var(--red)} .pi h2{color:var(--teal)}
+.dot{width:8px;height:8px;border-radius:50%}
+.atk .dot{background:var(--red)} .pi .dot{background:var(--teal)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.modes button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--panel2)}
+.modes button b{display:block;font:600 12px var(--mono)}
+.modes button span{font-size:11px;color:var(--muted)}
+.modes button.sel{border-color:var(--red);background:#1a1012}
+.row{display:flex;align-items:center;gap:10px;font:12px var(--mono);color:var(--muted)}
+.row input[type=range]{flex:1;accent-color:var(--red)}
+.row output{color:var(--text);min-width:78px;text-align:right}
+.go{display:flex;gap:8px}
+.go button{all:unset;cursor:pointer;flex:1;text-align:center;padding:9px;border-radius:6px;font:600 13px var(--mono);letter-spacing:1px}
+#start{background:var(--red);color:#1a0705} #start:disabled{opacity:.35;cursor:default}
+#stop{border:1px solid var(--line);color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.stat label{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.stat b{font:600 19px var(--mono);font-variant-numeric:tabular-nums}
+.atk .stat b{color:#ffb0a8} .pi .stat b{color:#a6f0e2} .stat b.amber{color:var(--amber)}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.box .t{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;display:flex}
+.box .t em{margin-left:auto;font-style:normal;text-transform:none;letter-spacing:0;font-family:var(--mono)}
+.hex{font:12px/1.7 var(--mono);word-break:break-all}
+.hex span{padding:0 1px;border-radius:2px}
+.f-hdr{color:#ffcf6b}.f-code{color:#ff8f6b}.f-mid{color:#9bc4ff}.f-tok{color:#c9a0ff}.f-opt{color:#7ee0a5}.f-mk{color:#fff}.f-pl{color:var(--muted)}.f-bad{color:var(--red)}
+.legend{font:10.5px var(--mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
+pre.code{margin:0;font:11px/1.5 var(--mono);overflow:auto;max-height:215px;white-space:pre-wrap}
+pre.code div{display:flex}
+pre.code div i{flex:none}
+pre.code div s{flex:1;text-decoration:none;white-space:pre-wrap;min-width:0}
+pre.code div u{text-decoration:none;color:#6f8f7a}
+pre.code div{padding:0 6px;border-left:2px solid transparent;transition:background .25s,border-color .25s}
+pre.code div i{color:var(--dim);font-style:normal;display:inline-block;width:30px;user-select:none}
+pre.code div.hot{background:#2a1513;border-left-color:var(--red)}
+pre.code div.hotg{background:#0f2a26;border-left-color:var(--teal)}
+pre.code div.hota{background:#33240a;border-left-color:var(--amber)}
+.log{font:11px/1.55 var(--mono);height:96px;overflow:auto;color:var(--muted)}
+.log div b{font-weight:600}
+.log .r{color:#ff9d94}.log .g{color:#8be8d6}.log .a{color:var(--amber)}
+.fw{display:flex;align-items:center;gap:10px;border-radius:6px;padding:9px 12px;font:600 13px var(--mono);border:1px solid var(--line);background:var(--panel2)}
+.fw.block{border-color:var(--amber);background:#2a1d08;color:var(--amber)}
+.fw .s{margin-left:auto;font-weight:400;color:var(--muted)}
+.meter{position:relative;height:22px;background:#0a0f15;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--teal2);transition:width .2s}
+.meter .fill.over{background:var(--amber2)}
+.meter .lim{position:absolute;top:0;bottom:0;width:2px;background:var(--amber)}
+.meter .lbl{position:absolute;inset:0;display:flex;align-items:center;padding:0 8px;font:11px var(--mono)}
+.mid{display:flex;flex-direction:column;gap:12px;min-width:0}
+.chan{padding:0;overflow:hidden;position:relative;height:290px;flex:none}
+.chan canvas{display:block;width:100%;height:100%}
+.chan .cap{position:absolute;left:12px;right:12px;bottom:8px;font:10.5px var(--mono);color:var(--dim);display:flex;justify-content:space-between}
+.chan .ttl{position:absolute;left:0;right:0;top:10px;text-align:center;font:11px var(--mono);color:var(--muted);letter-spacing:1px}
+#chart{width:100%;height:150px;display:block}
+.steps{flex-direction:row;gap:6px;padding:8px}
+.st{flex:1;font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:6px 7px;transition:all .25s}
+.st b{display:block;font:600 13px var(--mono)}
+.st.on{color:var(--text);border-color:var(--teal);background:#0f2420}
+.st.alert{color:var(--amber);border-color:var(--amber);background:#2a1d08}
+.report{font:12px/1.7 var(--mono)}
+.report td{padding:0 10px 0 0}.report td:last-child{text-align:right;color:var(--text)}.report td:first-child{color:var(--muted)}
+.truck{font:12px var(--mono);color:var(--muted)}
+.truck b{color:var(--teal)}
+.note{font-size:11px;color:var(--dim)}
+@media (max-width:1100px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mehfooz Cargo · live flood test <span>· laptop attacks, the Pi 4 truck node detects and blocks</span></h1>
+  <div class="chips">
+    <div class="chip" id="c-atk"><i></i>laptop stream</div>
+    <div class="chip" id="c-pi"><i></i>Pi stream</div>
+    <div class="chip" id="c-srv"><i></i>truck readings</div>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: attacker on the laptop -->
+  <section class="panel atk">
+    <h2><span class="dot"></span>Laptop · attacker <small id="tgt">target …</small></h2>
+    <div class="modes" id="modes">
+      <button data-m="coap_flood" class="sel"><b>CoAP flood</b><span>CON POST /cmd, no OSCORE</span></button>
+      <button data-m="udp_flood"><b>UDP flood</b><span>random 200 B, not CoAP</span></button>
+      <button data-m="low_rate"><b>Low-rate</b><span>10 pkt/s, under the limit</span></button>
+      <button data-m="single"><b>Single packet</b><span>one normal request</span></button>
+    </div>
+    <div class="row">rate <input type="range" id="pps" min="10" max="5000" step="10" value="2000"><output id="ppsv">2000 pkt/s</output></div>
+    <div class="row">time <input type="range" id="secs" min="5" max="60" step="1" value="15"><output id="secsv">15 s</output></div>
+    <div class="go"><button id="start">LAUNCH</button><button id="stop">STOP</button></div>
+    <div class="stats">
+      <div class="stat"><label>sent / s</label><b id="a-pps">0</b></div>
+      <div class="stat"><label>sent total</label><b id="a-tot">0</b></div>
+      <div class="stat"><label>data sent</label><b id="a-mb">0 kB</b></div>
+    </div>
+    <div class="box"><div class="t">packet leaving the laptop <em id="a-len"></em></div><div class="hex" id="a-hex">—</div>
+      <div class="legend"><span class="f-hdr">ver/type/TKL</span><span class="f-code">code</span><span class="f-mid">message ID</span><span class="f-tok">token</span><span class="f-opt">Uri-Path</span><span class="f-mk">FF marker</span><span class="f-pl">payload</span></div></div>
+    <div class="box"><div class="t">attacker/flood.py <em>live</em></div><pre class="code" id="a-code"></pre></div>
+    <div class="box"><div class="t">laptop log</div><div class="log" id="a-log"></div></div>
+  </section>
+
+  <!-- MIDDLE: the link, what the guard is doing, 60 s chart, report -->
+  <div class="mid">
+  <section class="panel chan" id="chan">
+    <div class="ttl">Wi-Fi · UDP → port 5683</div>
+    <canvas id="cv"></canvas>
+    <div class="cap"><span id="k">1 dot = 1 packet</span><span>motion slowed for viewing · every count is real</span></div>
+  </section>
+  <section class="panel steps" id="steps">
+    <div class="st" id="s1"><b>1</b>packets arrive at UDP 5683</div>
+    <div class="st" id="s2"><b>2</b>guard counts them per IP in a 1 s window</div>
+    <div class="st" id="s3"><b>3</b>window passes the limit → flood</div>
+    <div class="st" id="s4"><b>4</b>IP added to nftables set (timeout)</div>
+    <div class="st" id="s5"><b>5</b>kernel drops it before Python sees it</div>
+  </section>
+  <section class="panel">
+    <h2 style="color:var(--muted)">Last 60 s <small><span style="color:var(--red)">■ laptop sent/s</span> &nbsp;<span style="color:var(--teal)">■ reached Pi Python/s</span> &nbsp;<span style="color:var(--amber)">■ Pi kernel dropped/s</span></small></h2>
+    <canvas id="chart"></canvas>
+  </section>
+  <section class="panel">
+    <h2 style="color:var(--muted)">Last attack, both sides counted</h2>
+    <table class="report" id="report"><tr><td>launch an attack to fill this</td><td></td></tr></table>
+    <div class="truck" id="truck">truck readings: waiting for laptop server…</div>
+    <div class="note">Truck readings come from the laptop server (EDHOC + OSCORE). The sensor values in them are simulated; the packets, rates, CPU and firewall counters on this page are measured.</div>
+  </section>
+  </div>
+
+  <!-- RIGHT: the Pi -->
+  <section class="panel pi">
+    <h2><span class="dot"></span>Pi 4 · truck node guard <small id="pisrc">…</small></h2>
+    <div class="fw" id="fw">FIREWALL OPEN <span class="s">no IP blocked</span></div>
+    <div class="stats">
+      <div class="stat"><label>reach Python / s</label><b id="p-rx">0</b></div>
+      <div class="stat"><label>kernel drop / s</label><b id="p-drop" class="amber">0</b></div>
+      <div class="stat"><label>dropped total</label><b id="p-dtot" class="amber">0</b></div>
+      <div class="stat"><label>Pi CPU</label><b id="p-cpu">0%</b></div>
+      <div class="stat"><label>CPU temp</label><b id="p-temp">–</b></div>
+      <div class="stat"><label>seen total</label><b id="p-tot">0</b></div>
+    </div>
+    <div class="box"><div class="t">flood rule · packets from one IP in the last <span id="r-win">1</span> s <em id="r-txt"></em></div>
+      <div class="meter"><div class="fill" id="m-fill"></div><div class="lim" id="m-lim"></div><div class="lbl" id="m-lbl">0</div></div></div>
+    <div class="box"><div class="t">packet as the Pi received it <em id="p-from"></em></div><div class="hex" id="p-hex">—</div></div>
+    <div class="box"><div class="t">pi/guard.py <em>live</em></div><pre class="code" id="p-code"></pre></div>
+    <div class="box"><div class="t">Pi log</div><div class="log" id="p-log"></div></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => (n ?? 0).toLocaleString("en-US");
+let cfg, mode = "coap_flood", A = {}, P = {}, piRule = {limit:50, window_s:1, block_s:30};
+const hist = [];               // {t, sent, rx, drop}
+const marks = [];              // {t, kind}
+let lastAtk = null, atkStartPi = null, clickPi = null; const piBlocks = [];
+
+/* ---------- controls ---------- */
+const presets = {coap_flood:2000, udp_flood:2000, low_rate:10, single:1};
+$("modes").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  [...$("modes").children].forEach(x => x.classList.toggle("sel", x === b));
+  mode = b.dataset.m; $("pps").value = presets[mode]; syncRange();
+};
+function syncRange(){ $("ppsv").textContent = $("pps").value + " pkt/s"; $("secsv").textContent = $("secs").value + " s";
+  $("pps").disabled = mode === "single"; }
+$("pps").oninput = $("secs").oninput = syncRange;
+$("start").onclick = async () => {
+  clickPi = {rx: P.rx_total || 0, drop: P.kernel_dropped || 0};
+  const r = await fetch("/api/attack", {method:"POST", body: JSON.stringify({mode, pps:+$("pps").value, seconds:+$("secs").value})});
+  const j = await r.json(); if (j.error) log("a", "r", "refused: " + j.error);
+};
+$("stop").onclick = () => fetch("/api/stop", {method:"POST"});
+
+/* ---------- logs ---------- */
+function log(side, cls, msg, t){
+  const el = $(side + "-log"), d = document.createElement("div");
+  const ts = new Date((t || Date.now()/1000) * 1000).toLocaleTimeString("en-GB");
+  d.innerHTML = `<span>${ts}</span> <b class="${cls}">${msg}</b>`;
+  el.appendChild(d); el.scrollTop = el.scrollHeight; while (el.children.length > 80) el.firstChild.remove();
+}
+
+/* ---------- hex colouring (fields from RFC 7252 section 3) ---------- */
+function hexHTML(hex){
+  if (!hex) return "—";
+  const b = hex.split(" ");
+  const ver = parseInt(b[0], 16) >> 6;
+  if (ver !== 1) return `<span class="f-bad">${b[0]}</span> <span class="f-pl">${b.slice(1, 48).join(" ")}${b.length > 48 ? " …" : ""}</span>`
+    + `<div class="legend"><span class="f-bad">first byte ${b[0]}: CoAP version ${ver}, not 1 → not a CoAP packet</span></div>`;
+  const tkl = parseInt(b[0], 16) & 15, cls = [];
+  b.forEach((x, i) => {
+    let c = "f-pl";
+    if (i === 0) c = "f-hdr"; else if (i === 1) c = "f-code"; else if (i < 4) c = "f-mid";
+    else if (i < 4 + tkl) c = "f-tok";
+    else { const mk = b.indexOf("ff", 4 + tkl); c = (mk < 0 || i < mk) ? "f-opt" : (i === mk ? "f-mk" : "f-pl"); }
+    cls.push(`<span class="${c}">${x}</span>`);
+  });
+  return cls.join(" ");
+}
+
+/* ---------- live code panels ---------- */
+const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function renderCode(el, data){
+  // data.segments: [{start, lines}] = real source of the functions, with their real line numbers
+  el.innerHTML = data.segments.map(seg => seg.lines.map((l, i) => {
+    const txt = esc(l.replace(/\n$/, "")).replace(/\s{2,}(#.*)$/, "  <u>$1</u>");   // close up comment alignment only
+    return `<div data-src="${encodeURIComponent(l)}"><i>${seg.start + i}</i><s>${txt}</s></div>`;
+  }).join("")).join('<div data-src=""><i>⋮</i></div>');
+}
+function hot(el, needle, cls, on){
+  for (const d of el.children) if (decodeURIComponent(d.dataset.src).includes(needle)) d.classList.toggle(cls, on);
+}
+function flash(el, needle, cls, ms = 1600){ hot(el, needle, cls, true); setTimeout(() => hot(el, needle, cls, false), ms); }
+
+/* ---------- attacker stream ---------- */
+function attackerStream(){
+  const es = new EventSource("/api/events");
+  es.onopen = () => $("c-atk").className = "chip on";
+  es.onerror = () => $("c-atk").className = "chip bad";
+  es.onmessage = e => {
+    const {snap, events} = JSON.parse(e.data); A = snap;
+    $("a-pps").textContent = fmt(Math.round(snap.sent_pps));
+    $("a-tot").textContent = fmt(snap.sent);
+    $("a-mb").textContent = snap.sent_bytes > 1e6 ? (snap.sent_bytes/1e6).toFixed(2) + " MB" : (snap.sent_bytes/1e3).toFixed(1) + " kB";
+    if (snap.sample){ $("a-hex").innerHTML = hexHTML(snap.sample); $("a-len").textContent = snap.sample.split(" ").length + " B"; }
+    $("start").disabled = snap.running;
+    const ac = $("a-code"); hot(ac, "s.sendto(", "hot", snap.running && snap.sent_pps > 0); hot(ac, "due = max", "hot", snap.running && snap.sent_pps > 0);
+    for (const ev of events){
+      if (ev.kind === "ATTACK_START"){
+        log("a", "r", `▶ ${ev.mode} ${fmt(ev.pps)} pkt/s for ${ev.seconds}s → ${ev.target}`, ev.t);
+        marks.push({t: ev.t, kind: "start"}); lastAtk = {start: ev, startSent: snap.sent};
+        atkStartPi = clickPi || {rx: P.rx_total || 0, drop: P.kernel_dropped || 0}; clickPi = null;
+        flash(ac, "make_packet", "hot");
+      } else if (ev.kind === "ATTACK_STOP"){
+        log("a", "r", `■ stopped, ${fmt(ev.sent)} packets sent`, ev.t);
+        marks.push({t: ev.t, kind: "stop"});
+        if (lastAtk){ lastAtk.stop = ev; setTimeout(finishReport, 1500); }  // let the last packets land
+      }
+    }
+  };
+}
+
+/* ---------- Pi stream (straight from the Pi, not through the laptop) ---------- */
+function piStream(){
+  const es = new EventSource(cfg.pi_web + "/events");
+  es.onopen = () => $("c-pi").className = "chip on";
+  es.onerror = () => $("c-pi").className = "chip bad";
+  es.onmessage = e => {
+    const {snap, events} = JSON.parse(e.data); if (!snap.t) return; P = snap; piRule = snap.rule;
+    $("p-rx").textContent = fmt(Math.round(snap.rx_pps));
+    $("p-drop").textContent = fmt(Math.round(snap.drop_pps));
+    $("p-dtot").textContent = fmt(snap.kernel_dropped);
+    $("p-cpu").textContent = snap.cpu_pct.toFixed(0) + "%";
+    $("p-temp").textContent = snap.cpu_c + " °C";
+    $("p-tot").textContent = fmt(snap.rx_total);
+    if (snap.last_pkt && snap.last_pkt.head){ $("p-hex").innerHTML = hexHTML(snap.last_pkt.head) ;
+      $("p-from").textContent = `from ${snap.last_pkt.ip}:${snap.last_pkt.port} · ${snap.last_pkt.size} B · first 16 B`; }
+    $("r-win").textContent = snap.rule.window_s;
+    $("r-txt").textContent = `> ${snap.rule.limit} → nft drop ${snap.rule.block_s}s`;
+    // meter: busiest source in the sliding window
+    const w = Object.entries(snap.window).sort((a,b) => b[1]-a[1])[0];
+    const n = w ? w[1] : 0, max = snap.rule.limit * 2.2;
+    $("m-fill").style.width = Math.min(100, n / max * 100) + "%";
+    $("m-fill").classList.toggle("over", n > snap.rule.limit);
+    $("m-lim").style.left = (snap.rule.limit / max * 100) + "%";
+    $("m-lbl").textContent = w ? `${w[0]}: ${n} in window (limit ${snap.rule.limit})` : "no packets in the window";
+    const bl = Object.entries(snap.blocked);
+    $("fw").className = "fw" + (bl.length ? " block" : "");
+    $("fw").innerHTML = bl.length ? `⛔ KERNEL DROP ACTIVE <span class="s">${bl.map(([ip,s]) => `${ip} · ${s.toFixed(0)} s left`).join(", ")}</span>`
+                                  : `FIREWALL OPEN <span class="s">no IP blocked</span>`;
+    const st = (id, on, al) => { $(id).className = "st" + (al ? " alert" : on ? " on" : ""); };
+    st("s1", snap.rx_pps > 0 || snap.drop_pps > 0); st("s2", n > 0); st("s3", n > snap.rule.limit || bl.length, true && bl.length);
+    st("s4", bl.length, bl.length); st("s5", snap.drop_pps > 0, snap.drop_pps > 0);
+    const pc = $("p-code");
+    hot(pc, "# line A", "hotg", snap.rx_pps > 0); hot(pc, "# line B", "hotg", snap.rx_pps > 0);
+    hot(pc, "# line C", "hota", n > snap.rule.limit * 0.6);
+    for (const ev of events){
+      if (ev.kind === "BLOCKED"){
+        log("p", "a", `⛔ FLOOD from ${ev.ip}: ${fmt(ev.rate_pps)} pkt/s > ${ev.limit}/${ev.window_s}s · window filled in ${ev.detect_ms} ms · nft rule added in ${ev.nft_ms} ms · blocked ${ev.block_s}s`, ev.t);
+        marks.push({t: ev.t, kind: "block"}); flash(pc, "# line D", "hota", 3000); flash(pc, "# line C", "hota", 3000);
+        piBlocks.push(ev);
+      } else if (ev.kind === "UNBLOCKED"){
+        log("p", "g", `✓ ${ev.ip} unblocked after ${ev.after_s}s (nftables timeout)`, ev.t); marks.push({t: ev.t, kind: "unblock"});
+      } else if (ev.kind === "GUARD_UP"){
+        log("p", "g", `guard up on UDP ${ev.port}, rule ${ev.rule}`, ev.t);
+      }
+    }
+    hist.push({t: snap.t, sent: A.running || A.sent_pps ? A.sent_pps : 0, rx: snap.rx_pps, drop: snap.drop_pps});
+    while (hist.length && hist[0].t < snap.t - 60) hist.shift();
+  };
+}
+
+function finishReport(){
+  const a = lastAtk; if (!a || !a.stop) return;
+  const sent = a.stop.sent, rx = (P.rx_total || 0) - atkStartPi.rx, drop = (P.kernel_dropped || 0) - atkStartPi.drop;
+  const lost = Math.max(0, sent - rx - drop);
+  const blk = piBlocks.filter(b => b.t >= a.start.t - 2 && b.t <= a.stop.t + 2)[0];
+  const rows = [
+    ["attack", a.start.mode === "single" ? "single packet" : `${a.start.mode} @ ${fmt(a.start.pps)}/s`],
+    ["laptop sent", fmt(sent)],
+    ["reached Pi Python", fmt(rx)],
+    ["dropped in Pi kernel", fmt(drop)],
+    ["lost on Wi-Fi", `${fmt(lost)} (${sent ? (lost/sent*100).toFixed(1) : 0}%)`],
+    ["blocked?", blk ? `yes: limit hit after ${blk.detect_ms} ms, nft rule in ${blk.nft_ms} ms` : "no (stayed under the rule)"],
+    ["share stopped by kernel", sent ? (drop/sent*100).toFixed(1) + "%" : "–"],
+  ];
+  $("report").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+}
+
+/* ---------- truck readings still flowing? ---------- */
+let lastAccepted = null;
+async function truckPoll(){
+  try {
+    const j = await (await fetch("/api/server")).json();
+    if (j.ok){
+      $("c-srv").className = "chip " + (j.last_age_s < 12 ? "on" : "bad");
+      $("truck").innerHTML = `truck readings: <b>#${j.last_seq}</b> accepted ${j.last_age_s}s ago · ${fmt(j.accepted)} total · A=${j.last_temp_a} °C ${j.simulated ? "(simulated value)" : ""}`;
+      if (lastAccepted !== null && j.accepted > lastAccepted) legit.push({x: 1, born: performance.now(), seq: j.last_seq});
+      lastAccepted = j.accepted;
+    } else { $("c-srv").className = "chip bad"; $("truck").textContent = "truck readings: laptop server not running (server.py)"; }
+  } catch(e){ $("c-srv").className = "chip bad"; }
+}
+
+/* ---------- link animation ---------- */
+const cv = $("cv"), ctx = cv.getContext("2d");
+let W, H, dots = [], legit = [], bursts = [], spawnAcc = 0, lastFrame = performance.now();
+function resize(){ const r = $("chan").getBoundingClientRect(), d = devicePixelRatio || 1;
+  W = r.width; H = r.height; cv.width = W*d; cv.height = H*d; ctx.setTransform(d,0,0,d,0,0); }
+addEventListener("resize", resize);
+
+function box(x, y, w, h, stroke, label, sub){
+  ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.fillStyle = "#0d1219";
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = stroke; ctx.font = "600 12px " + getComputedStyle(document.body).getPropertyValue("--mono");
+  ctx.textAlign = "center"; ctx.fillText(label, x + w/2, y + h/2 - 2);
+  ctx.fillStyle = "#7c8a98"; ctx.font = "10.5px Consolas"; ctx.fillText(sub, x + w/2, y + h/2 + 14);
+}
+
+function frame(now){
+  const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
+  ctx.clearRect(0, 0, W, H);
+  const L = 18, R = W - 18, bw = Math.min(118, W*0.24), midY = H*0.46;
+  const x0 = L + bw, xFw = R - bw - 34, x1 = R - bw;
+  const blockedNow = P.blocked && Object.keys(P.blocked).length > 0;
+
+  // lanes
+  ctx.setLineDash([3, 6]); ctx.strokeStyle = "#1e2935"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x0, midY); ctx.lineTo(x1, midY); ctx.moveTo(x0, midY + 70); ctx.lineTo(x1, midY + 70); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#4a5866"; ctx.font = "10px Consolas"; ctx.textAlign = "center";
+  ctx.fillText("attack packets →", (x0 + xFw)/2, midY - 52);
+  ctx.fillText("← truck reading (EDHOC/OSCORE) to laptop server", (x0 + x1)/2, midY + 90);
+
+  box(L, midY - 40, bw, 80, "#ff5a4e", "LAPTOP", cfg ? "flood.py" : "");
+  box(x1, midY - 40, bw, 80, "#2fd3b8", "PI 4", "guard.py :5683");
+
+  // firewall wall: the nftables drop rule
+  const fwOn = blockedNow;
+  ctx.fillStyle = fwOn ? "rgba(246,166,35,.18)" : "rgba(124,138,152,.06)";
+  ctx.fillRect(xFw, midY - 46, 10, 92);
+  ctx.strokeStyle = fwOn ? "#f6a623" : "#2a3644"; ctx.lineWidth = fwOn ? 2 : 1;
+  ctx.strokeRect(xFw, midY - 46, 10, 92);
+  ctx.fillStyle = fwOn ? "#f6a623" : "#4a5866"; ctx.font = "10px Consolas";
+  ctx.fillText(fwOn ? "nft DROP" : "nftables", xFw + 5, midY - 54);
+  ctx.fillText(fwOn ? "kernel" : "(open)", xFw + 5, midY + 60);
+
+  // spawn: dots per second follow the laptop's measured send rate
+  const pps = A.sent_pps || 0, k = Math.max(1, Math.ceil(pps / 70));
+  $("k").textContent = `1 dot = ${k} packet${k > 1 ? "s" : ""}`;
+  spawnAcc += (pps / k) * dt;
+  // fate of each dot follows the Pi's own counters: share dropped by the kernel vs share reaching Python
+  const rx = P.rx_pps || 0, dr = P.drop_pps || 0;
+  const pDrop = (rx + dr) > 0 ? dr / (rx + dr) : (blockedNow ? 1 : 0);
+  while (spawnAcc >= 1){ spawnAcc -= 1;
+    dots.push({x: x0, y: midY + (Math.random() - .5) * 46, v: (x1 - x0) / (0.9 + Math.random()*0.25), drop: Math.random() < pDrop,
+               kind: A.mode}); }
+  for (const d of dots){
+    d.x += d.v * dt;
+    if (d.drop && d.x >= xFw - 2){ d.dead = true; bursts.push({x: xFw - 2, y: d.y, r: 2, a: 1}); }
+    else if (!d.drop && d.x >= x1){ d.dead = true; bursts.push({x: x1, y: d.y, r: 1, a: .6, g: true}); }
+    ctx.fillStyle = d.kind === "udp_flood" ? "#ff8f6b" : "#ff5a4e";
+    ctx.fillRect(d.x - 3, d.y - 2, 6, 4);
+  }
+  dots = dots.filter(d => !d.dead);
+  for (const b of bursts){ b.r += 40*dt; b.a -= 2.2*dt;
+    ctx.strokeStyle = b.g ? `rgba(47,211,184,${b.a})` : `rgba(246,166,35,${b.a})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke(); }
+  bursts = bursts.filter(b => b.a > 0);
+  // legit truck packets travel Pi -> laptop (one per reading the server accepted)
+  for (const l of legit){
+    const t = (now - l.born) / 1400, x = x1 - (x1 - x0) * t;
+    if (t >= 1){ l.dead = true; continue; }
+    ctx.fillStyle = "#2fd3b8"; ctx.beginPath(); ctx.roundRect(x - 16, midY + 64, 32, 12, 3); ctx.fill();
+    ctx.fillStyle = "#06201c"; ctx.font = "600 9px Consolas"; ctx.fillText("#" + l.seq, x, midY + 73.5);
+  }
+  legit = legit.filter(l => !l.dead);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 60 s chart ---------- */
+const ch = $("chart"), cx = ch.getContext("2d");
+function drawChart(){
+  const d = devicePixelRatio || 1, w = ch.clientWidth, h = ch.clientHeight;
+  ch.width = w*d; ch.height = h*d; cx.setTransform(d,0,0,d,0,0); cx.clearRect(0,0,w,h);
+  const now = Date.now()/1000, pad = 34;
+  const max = Math.max(100, ...hist.map(p => Math.max(p.sent, p.rx, p.drop))) * 1.1;
+  const X = t => pad + (w - pad - 6) * (1 - (now - t)/60), Y = v => h - 18 - (h - 28) * v / max;
+  cx.strokeStyle = "#1e2935"; cx.fillStyle = "#4a5866"; cx.font = "10px Consolas"; cx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++){ const v = max*i/4, y = Y(v); cx.beginPath(); cx.moveTo(pad, y); cx.lineTo(w, y); cx.stroke();
+    cx.textAlign = "right"; cx.fillText(Math.round(v), pad - 4, y + 3); }
+  cx.textAlign = "center"; for (let s = 60; s >= 0; s -= 10) cx.fillText(s ? `-${s}s` : "now", X(now - s), h - 4);
+  // limit line converted to packets/s
+  const lim = piRule.limit / piRule.window_s; cx.setLineDash([4,4]); cx.strokeStyle = "#5c3d0c";
+  cx.beginPath(); cx.moveTo(pad, Y(lim)); cx.lineTo(w, Y(lim)); cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle = "#f6a623"; cx.textAlign = "left"; cx.fillText(`flood limit ${lim}/s`, pad + 4, Y(lim) - 4);
+  for (const m of marks.filter(m => m.t > now - 60)){
+    const col = {start:"#ff5a4e", stop:"#7c8a98", block:"#f6a623", unblock:"#2fd3b8"}[m.kind];
+    cx.strokeStyle = col; cx.beginPath(); cx.moveTo(X(m.t), 8); cx.lineTo(X(m.t), h - 18); cx.stroke();
+    cx.fillStyle = col; cx.textAlign = "left"; cx.fillText(m.kind.toUpperCase(), X(m.t) + 3, 16);
+  }
+  for (const [key, col, lw] of [["sent","#ff5a4e",5],["drop","#f6a623",2],["rx","#2fd3b8",2]]){
+    cx.strokeStyle = col; cx.lineWidth = lw; cx.beginPath();
+    hist.forEach((p, i) => i ? cx.lineTo(X(p.t), Y(p[key])) : cx.moveTo(X(p.t), Y(p[key]))); cx.stroke();
+  }
+}
+
+/* ---------- start ---------- */
+(async () => {
+  cfg = await (await fetch("/api/config")).json();
+  $("tgt").textContent = `→ ${cfg.target}:${cfg.udp_port}`;
+  $("pisrc").textContent = cfg.pi_web + "/events";
+  renderCode($("a-code"), await (await fetch("/api/code")).json());
+  try { renderCode($("p-code"), await (await fetch(cfg.pi_web + "/code")).json()); }
+  catch(e){ $("p-code").textContent = "guard.py not reachable on the Pi: on the Pi run  pi/run_guard_in_terminal.sh  (or start the mehfooz-guard service)"; }
+  syncRange(); resize(); requestAnimationFrame(frame);
+  attackerStream(); piStream(); truckPoll(); setInterval(truckPoll, 1000); setInterval(drawChart, 250);
+})();
+</script>
+</body>
+</html>

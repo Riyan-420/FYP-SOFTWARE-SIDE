@@ -1,0 +1,10 @@
+{
+  "folders": [{ "path": ".", "name": "FYP SOFTWARE SIDE (Mehfooz Cargo)" }],
+  "settings": {
+    "files.exclude": { "**/__pycache__": true, ".venv": true },
+    "terminal.integrated.tabs.enabled": true,
+    "editor.rulers": [110],
+    "python.terminal.activateEnvironment": true
+  },
+  "extensions": { "recommendations": ["ms-python.python", "bierner.markdown-mermaid"] }
+}
