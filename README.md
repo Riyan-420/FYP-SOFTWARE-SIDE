@@ -41,6 +41,8 @@ flowchart LR
 | **2. Attack console** | The same attack code running live in a web page: packets on the wire, the code lines that run, both sides' counters, a 60 s chart and a report per attack | *DEMO 2* task, or `scripts/DEMO 2 - attack console.cmd`, then open http://127.0.0.1:8095 |
 | **3. Web app** | The truck dashboard: live compartment temperatures, humidity, door, GPS position, the server's security checks, what the hop can and cannot see, attack buttons | *DEMO 3* task, or `scripts/DEMO 3 - web app.cmd`, then open http://127.0.0.1:8080 |
 
+![Pi 4 screen: pi/guard.py detecting a 2000 pkt/s flood from the laptop and blocking it with nftables](docs/screenshots/pi_guard_terminal.png)
+
 The step-by-step script is in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), and the measured numbers are in [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ## Setup

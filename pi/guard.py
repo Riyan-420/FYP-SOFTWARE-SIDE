@@ -107,8 +107,8 @@ def emit(kind, **data):
         f.write(json.dumps(ev) + "\n")
     d = data
     if kind == "BLOCKED":
-        out(f"{BOLD}{RED}[{ts()}] !!! FLOOD from {d['ip']}: {FLOOD_LIMIT + 1} packets in {d['detect_ms']} ms "
-            f"(~{d['rate_pps']} pkt/s) > limit {d['limit']} per {d['window_s']} s{END}")
+        out(f"{BOLD}{RED}[{ts()}] !!! FLOOD from {d['ip']}: {FLOOD_LIMIT + 1} packets arrived within {d['detect_ms']} ms "
+            f"> limit {d['limit']} per {d['window_s']} s{END}")
         out(f"{YEL}[{ts()}] >>> sudo nft add element inet {TABLE} {SET} {{ {d['ip']} timeout {d['block_s']}s }}"
             f"   ({d['nft_ms']} ms, {'ok' if d['ok'] else 'FAILED ' + d['err']}){END}")
         out(f"{YEL}[{ts()}] >>> kernel now drops {d['ip']} -> udp/{UDP_PORT} before it reaches this program{END}")
