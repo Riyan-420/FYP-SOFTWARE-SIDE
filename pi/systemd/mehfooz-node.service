@@ -8,6 +8,8 @@ WorkingDirectory=@REPO@
 Environment=PYTHONUNBUFFERED=1
 EnvironmentFile=-@REPO@/pi/node.env
 ExecStart=@REPO@/.venv/bin/python pi/node.py --hop ${HOP} --interval 5
+StandardOutput=append:@REPO@/data/node.log
+StandardError=append:@REPO@/data/node.log
 Restart=always
 RestartSec=5
 

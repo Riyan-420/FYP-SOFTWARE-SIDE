@@ -1,3 +1,5 @@
 #!/usr/bin/env bash
 # Live log of the truck node service (EDHOC handshakes, every encrypted reading it sends).
-journalctl --user -u mehfooz-node -n 20 -f -o cat
+# The service writes to data/node.log (see pi/systemd/mehfooz-node.service).
+cd "$(dirname "$0")/.."
+tail -n 20 -F data/node.log

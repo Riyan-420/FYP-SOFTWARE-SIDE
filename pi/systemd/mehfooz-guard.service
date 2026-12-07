@@ -5,6 +5,8 @@ After=network-online.target
 [Service]
 WorkingDirectory=@REPO@
 ExecStart=/usr/bin/python3 -u @REPO@/pi/guard.py
+StandardOutput=append:@REPO@/data/guard.log
+StandardError=append:@REPO@/data/guard.log
 Restart=on-failure
 
 [Install]
