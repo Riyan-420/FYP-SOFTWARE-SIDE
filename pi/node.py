@@ -18,6 +18,7 @@ import sys
 import time
 
 import aiocoap
+import aiocoap.defaults
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))  # shared code
 import edhoc_creds
@@ -59,6 +60,10 @@ async def main():
     ap.add_argument("--interval", type=float, default=5.0)
     ap.add_argument("--rekey-every", type=int, default=120, help="new EDHOC handshake every N logs (forward secrecy)")
     args = ap.parse_args()
+
+    missing = aiocoap.defaults.oscore_missing_modules()
+    if missing:   # aiocoap would silently send unprotected requests: refuse instead
+        raise SystemExit(f"OSCORE/EDHOC support missing ({', '.join(missing)}): pip install -r pi/requirements-pi.txt")
 
     ctx = await aiocoap.Context.create_client_context()
     uri = f"coap://{args.hop}/log"
