@@ -2,6 +2,6 @@
 Type=Application
 Name=3 Open project code (VS Code)
 Comment=Open FYP-SOFTWARE-SIDE in Visual Studio Code
-Exec=code @REPO@/FYP-SOFTWARE-SIDE.code-workspace
+Exec=code --ozone-platform=wayland @REPO@/FYP-SOFTWARE-SIDE.code-workspace
 Icon=code
 Terminal=false
