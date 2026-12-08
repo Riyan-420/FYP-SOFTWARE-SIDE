@@ -2,6 +2,9 @@
 
 - CoAP + OSCORE endpoint on 127.0.0.1:5684 (only the hop talks to it).
 - Decrypts each log, rejects tampered / replayed / unprotected ones, stores good ones in SQLite.
+- If DATABASE_URL is set (PostgreSQL DSN), also stores each good log in PostgreSQL table `readings`
+  with a server id, the OSCORE key id + sequence number and a random salt, for blockchain sealing (Req3, chain-core).
+  The password stays in the environment, never in this repo. Without DATABASE_URL nothing changes.
 - Web dashboard on http://127.0.0.1:8080 (laptop only).
 
 Run:  .venv\\Scripts\\python server\\server.py
@@ -34,6 +37,13 @@ DB = os.path.join(ROOT, "data", "readings.db")   # git-ignored
 
 log = logging.getLogger("mehfooz.server")
 
+# PostgreSQL table read by chain-core (Req3). Same columns as chain-core/chaincore/records.py TABLE.
+# salt: 16 random bytes (hex) made here once per reading and kept forever; it goes into the reading's
+# SHA-256 fingerprint so nobody can guess a reading and match it against the public chain.
+PG_TABLE = """CREATE TABLE IF NOT EXISTS readings (
+    id SERIAL PRIMARY KEY, rx_time FLOAT8, oscore_kid TEXT, oscore_seq BIGINT,
+    plain_bytes INTEGER, json TEXT, salt TEXT NOT NULL)"""
+
 
 class State:
     def __init__(self):
@@ -46,6 +56,39 @@ class State:
         os.makedirs(os.path.dirname(DB), exist_ok=True)
         self.db = sqlite3.connect(DB)
         self.db.execute("CREATE TABLE IF NOT EXISTS readings (rx_time REAL, plain_bytes INTEGER, json TEXT)")
+        self.pg = None
+        self.oscore_by_token = {}   # token -> {"kid", "seq"} of the request being handled
+        self.pg_dsn = os.environ.get("DATABASE_URL")
+        if self.pg_dsn:
+            self.pg_connect()
+            log.info("also storing readings in PostgreSQL (%s)", self.pg_dsn.rsplit("@", 1)[-1])
+
+    def pg_connect(self):
+        import psycopg2   # only needed when PostgreSQL is used
+        self.pg = psycopg2.connect(self.pg_dsn)
+        self.pg.autocommit = True
+        with self.pg.cursor() as cur:
+            cur.execute(PG_TABLE)
+
+    def store_pg(self, now, plain_bytes, reading_json, oscore_info):
+        if not self.pg_dsn:
+            return
+        if not oscore_info:
+            self.event("db", "OSCORE key id / sequence number not found for this reading: stored without them")
+        import secrets
+        row = (now, oscore_info.get("kid"), oscore_info.get("seq"), plain_bytes, reading_json, secrets.token_hex(16))
+        for attempt in (1, 2):   # second try after reconnecting (e.g. the database was restarted)
+            try:
+                if self.pg is None or self.pg.closed:
+                    self.pg_connect()
+                with self.pg.cursor() as cur:
+                    cur.execute("INSERT INTO readings (rx_time, oscore_kid, oscore_seq, plain_bytes, json, salt)"
+                                " VALUES (%s, %s, %s, %s, %s, %s)", row)
+                return
+            except Exception as e:   # never let the database stop the CoAP server
+                self.pg = None
+                if attempt == 2:
+                    self.event("db", f"PostgreSQL write failed: {type(e).__name__}: {e}")
 
     def event(self, kind, detail):
         self.events.append({"t": time.time(), "kind": kind, "detail": detail})
@@ -120,6 +163,18 @@ def count_security(state, creds):
             state.counts["undecodable"] += 1
             state.event("decode", "rejected: OSCORE/COSE structure could not be decoded")
             raise
+        # Remember who sent it and its OSCORE sequence number (partial IV) on the decrypted message,
+        # so LogResource can store them. The seq restarts at every new EDHOC session, so it is kept
+        # together with the key id (kid) of that session.
+        # aiocoap's Site hands render_post a COPY of this message, so remember the values by token
+        # (a copy keeps the token). Kept small: only the latest few are needed.
+        unprotected_msg, request_id = result
+        state.oscore_by_token[bytes(unprotected_msg.token)] = {
+            "kid": bytes(request_id.kid).hex(),
+            "seq": int.from_bytes(request_id.partial_iv, "big"),
+        }
+        while len(state.oscore_by_token) > 64:
+            state.oscore_by_token.pop(next(iter(state.oscore_by_token)))
         return result
 
     oscore.CanUnprotect.unprotect = unprotect
@@ -146,6 +201,8 @@ class LogResource(resource.Resource):
         self.state.db.execute("INSERT INTO readings VALUES (?,?,?)",
                               (now, len(request.payload), json.dumps(reading)))
         self.state.db.commit()
+        self.state.store_pg(now, len(request.payload), json.dumps(reading),
+                            self.state.oscore_by_token.pop(bytes(request.token), {}))
         return aiocoap.Message(code=aiocoap.CHANGED, payload=b"stored")
 
 

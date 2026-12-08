@@ -34,7 +34,7 @@ The **laptop** plays three roles: the **server** that receives and checks the re
  |  EDHOC + OSCORE encrypted -----+------->|        |                                 |
  |                                |  5683  |        v                                 |
  | pi/guard.py                    |        | server/server.py   EDHOC handshake,      |
- |  watches UDP 5683              |        |  :5684             decrypt, check, SQLite|
+ |  watches UDP 5683              |        |  :5684  decrypt, check, SQLite + Postgres|
  |  > 50 pkts in 1 s = flood      |        |        |                                 |
  |  adds IP to nftables  ----+    |        |        v                                 |
  |  live stats on :8096      |    |        | webapp/dashboard   http://127.0.0.1:8080 |
@@ -78,7 +78,7 @@ FYP SOFTWARE SIDE/
     install.sh                    one-time Pi setup (venv, services, desktop icons)
     systemd/  desktop/            service + launcher templates
   server/                         RUNS ON THE LAPTOP
-    server.py                     EDHOC + OSCORE server, checks, SQLite, serves dashboard
+    server.py                     EDHOC + OSCORE server, checks, SQLite + PostgreSQL, serves dashboard
     hop.py                        untrusted relay + tamper/replay buttons
   attacker/                       RUNS ON THE LAPTOP (own devices only)
     flood.py                      terminal attacker (the only attack code)
@@ -134,7 +134,7 @@ FYP SOFTWARE SIDE/
 
 - **EDHOC responder** and **OSCORE server** on `127.0.0.1:5684`. Only the truck's credential (key id `0a`, `truck-01`) is accepted.
 - For every request it does one of two things:
-  - **accepts** it: decrypts it, checks it, stores it in `data/readings.db` and answers `2.04`;
+  - **accepts** it: decrypts it, checks it, stores it in `data/readings.db` (and, when `DATABASE_URL` is set, in PostgreSQL with a random salt and its OSCORE key id + sequence number, which chain-core seals on the blockchain in Merkle batches) and answers `2.04`;
   - **rejects** it: answers `4.01` and adds 1 to a counter: `tampered`, `replayed`, `unprotected`, `no_session`, `edhoc_failed`.
 - Serves the dashboard and `/api/state` on `http://127.0.0.1:8080`.
 

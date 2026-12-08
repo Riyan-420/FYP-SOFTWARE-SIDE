@@ -5,7 +5,7 @@ Secure monitoring for a cold-chain cargo truck. A Raspberry Pi 4 in the truck se
 | Part | Folder | Runs on | What it does |
 |---|---|---|---|
 | **Pi side** (truck node) | [`pi/`](pi) | Raspberry Pi 4 | `node.py` sends a reading every 5 s over CoAP, protected by EDHOC + OSCORE. `guard.py` watches UDP 5683, detects floods and blocks them in the Linux kernel (nftables) |
-| **Server side** | [`server/`](server) | laptop | `server.py` runs the EDHOC handshake, decrypts and checks every reading (rejects tampered, replayed or unencrypted ones) and stores the good ones in SQLite. `hop.py` is the untrusted network in between: it forwards packets but holds no key |
+| **Server side** | [`server/`](server) | laptop | `server.py` runs the EDHOC handshake, decrypts and checks every reading (rejects tampered, replayed or unencrypted ones) and stores the good ones in SQLite, and also in PostgreSQL (with a salt and its OSCORE key id + sequence number) when `DATABASE_URL` is set, for blockchain sealing by chain-core (Req3). `hop.py` is the untrusted network in between: it forwards packets but holds no key |
 | **Attacker side** | [`attacker/`](attacker) | laptop | `flood.py` sends real floods from the terminal, `attack_console.py` does the same from a web page, `attack_tests.py` runs 5 crypto attacks |
 | **Web app** | [`webapp/`](webapp) | browser on the laptop | `dashboard/` shows the live readings and security counters, `attack-console/` shows the attacker and the Pi side by side |
 | shared | [`common/`](common) | both | `edhoc_creds.py`: identities and keys for the EDHOC handshake |
@@ -20,7 +20,7 @@ flowchart LR
   end
   subgraph LAP["Laptop"]
     H["server/hop.py<br/>untrusted relay, no key"]
-    S["server/server.py<br/>decrypt, check, SQLite"]
+    S["server/server.py<br/>decrypt, check, SQLite + PostgreSQL"]
     A["attacker/flood.py<br/>attack_console.py"]
     T["attacker/attack_tests.py"]
   end
