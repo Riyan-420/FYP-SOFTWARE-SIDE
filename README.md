@@ -38,6 +38,17 @@ flowchart LR
   T -- "tamper / replay / rogue" --> H
 ```
 
+## Project plan and the 9 Dec hardware design
+
+The main plan of the project (what we build, who builds what, how it proceeds) and the newest updates are in
+[`project-plan/`](project-plan). On 9 Dec 2026 the truck hardware changed (planned, not built yet):
+
+1. **Power:** the 12 V side (Peltier coolers, fans, ESP32s) runs on a Li-ion pack, off the wall; the Pi 4 runs on its own power banks. The coolers run only on a demo button.
+2. **Sensors:** one ESP32 board (Wi-Fi + Bluetooth) per cargo zone reads that zone's probes, humidity sensor and door switch and feeds the Pi. The Pi still encrypts and sends every reading.
+3. **Hop (proposed):** the hop gets its own laptop, separate from the server, with the Wi-Fi router as the network in between.
+
+Full note with status tags, wiring and open questions: [`project-plan/hardware/DESIGN_UPDATES.md`](project-plan/hardware/DESIGN_UPDATES.md). Newest first: [`project-plan/UPDATES.md`](project-plan/UPDATES.md).
+
 ## Three ways to show it
 
 | Level | What you see | How to start it |
@@ -88,8 +99,8 @@ nano pi/node.env                                         # HOP=<laptop IP>
 ## Honest limits
 
 - Sensor values are **simulated** until the hardware is fitted; only the Pi CPU temperature is real.
-- The flood rule is a fixed rate (more than 50 packets/s from one IP), so a slow attack gets under it. A machine-learning detector is planned to close that gap; it is not built yet.
-- The hop is a plain UDP relay on the laptop, not a separate device.
+- The flood rule is a fixed rate (more than 50 packets/s from one IP), so a slow attack gets under it. A machine-learning detector at the hop is being built to close that gap (branch `req2-ml-detector`, not merged).
+- The hop is a plain UDP relay on the laptop, not a separate device. Proposed (9 Dec): the hop on its own laptop, separate from the server.
 - A reading can be changed before its batch is sealed, and the server holds the sealing wallet, so the blockchain shows
   that a reading was not changed **after** sealing. Hand-overs are added from the command line until the QR phone app exists.
 - Run the attack tools only against your own devices on your own network. `flood.py` refuses public IP addresses and caps the rate at 5000 packets/s and the length at 60 s.
@@ -97,6 +108,6 @@ nano pi/node.env                                         # HOP=<laptop IP>
 ## Roadmap
 
 1. Cipher comparison on the Pi: AES-CCM vs ChaCha20-Poly1305 vs Ascon.
-2. ML intrusion detector on the Pi to replace the fixed flood rule.
+2. ML intrusion detector at the hop (Req2), using only what OSCORE leaves visible. In progress on branch `req2-ml-detector`; the Pi times the final model.
 3. ~~Tamper-evident log of readings (blockchain layer).~~ Done: `blockchain/chain-core`. Next: QR phone app for hand-overs, a public verification page.
-4. Real sensors: DS18B20, DHT22, NEO-6M GPS, door reed switches.
+4. Real sensors: one ESP32 per cargo zone with DS18B20 probes, a DHT22 and a door reed switch, feeding the Pi; NEO-6M GPS, clock and motion sensor on the Pi. Li-ion power for the truck. See [`project-plan/`](project-plan).

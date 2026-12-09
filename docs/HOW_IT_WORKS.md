@@ -347,15 +347,31 @@ Code: `webapp/dashboard/index.html` reads `server.py /api/state` (port 8080) and
 - The sensor values are simulated until the hardware arrives.
 - The flood rule is a fixed rate, so a slow attack gets under it. That is exactly why the **ML detector** is next.
 - The demo doesn't fake source IP addresses.
-- The hop runs on the laptop, because we use only one Pi.
+- The hop runs on the laptop, because we use only one Pi. Proposed on 9 Dec: the hop on its own laptop, separate from the server.
 - Attack only our own devices on our own network.
 
 **Next:**
 
 1. Cipher comparison on the Pi: AES-CCM vs ChaCha20-Poly1305 vs Ascon (Req 1).
-2. ML intrusion detector on the Pi to replace the fixed flood rule (Req 2).
-3. Tamper-evident blockchain log of readings (Req 3).
-4. Real sensors: DS18B20, DHT22, NEO-6M GPS, door reed switches (see the FYP PART LIST).
+2. ML intrusion detector at the hop (Req 2), in progress on branch `req2-ml-detector`.
+3. Tamper-evident blockchain log of readings (Req 3): done, in `blockchain/chain-core`. Next: the QR phone app for hand-overs.
+4. Real sensors on ESP32 zone nodes, and Li-ion power for the truck (see below).
+
+### Planned truck hardware (9 Dec 2026, not built yet)
+
+Full note: `project-plan/hardware/DESIGN_UPDATES.md`. The main plan of the project: `project-plan/README.md`.
+
+| What | Plan | Status |
+|---|---|---|
+| Coolers | The Peltier coolers run only on a demo button, to show a 2 to 3 °C drop | Decided |
+| 12 V power | Li-ion pack, off the wall: 3S3P, 9 high-drain 18650 cells, 9 to 12.6 V, 3S 40 A BMS, 15 A main fuse, 12.6 V charger. Powers the coolers, fans and ESP32s | Li-ion decided, pack details proposed |
+| Pi power | Its own 10,000 mAh power banks (2, swapped in turn). A swap reboots the Pi | Decided |
+| Zone nodes | One ESP32 (Wi-Fi + Bluetooth) per cargo zone reads that zone's DS18B20 probes, DHT22 and door switch and feeds the Pi; 5 V from a buck converter set to 5.0 V | Decided |
+| Coolers switched by | The Z1 and Z2 ESP32s, next to each cooler's heatsink probe | Proposed |
+| ESP32 to Pi link | Wi-Fi, or wired serial over the 6-core zone cable | Open |
+| Hop | Its own laptop, separate from the server; the Wi-Fi router is the network in between | Proposed |
+
+Nothing in the code changes yet: `pi/node.py` still sends simulated sensor values until the ESP32s are wired.
 
 ---
 

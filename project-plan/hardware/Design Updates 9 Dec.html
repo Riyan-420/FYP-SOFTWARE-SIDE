@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Updates 9 Dec</title>
+<style>
+:root { --ink:#141414; --mute:#5c5c5c; --line:#d9d6cf; --paper:#faf9f6; --acc:#e85d04; --cold:#0b5f8a; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width:960px; margin:0 auto; padding:0 18px 40px; }
+header { background:var(--ink); color:#fff; border-bottom:6px solid var(--acc); }
+header .wrap { padding:26px 18px 22px; }
+h1 { margin:0; font-size:34px; letter-spacing:.06em; font-weight:800; }
+header p { margin:6px 0 0; color:#cfcfcf; font-size:14px; }
+h2 { font-size:20px; margin:34px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--ink); text-transform:uppercase; letter-spacing:.05em; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:18px; }
+.stat { background:#fff; border:1px solid var(--line); border-left:5px solid var(--acc); padding:10px 12px; }
+.stat b { display:block; font-size:22px; }
+.stat span { color:var(--mute); font-size:13px; }
+.note { background:#fff4ec; border:1px solid #f3c7a6; border-left:5px solid var(--acc); padding:10px 14px; margin:12px 0; }
+.note.cold { background:#eef5f9; border-color:#b9d4e3; border-left-color:var(--cold); }
+svg.truck { width:100%; height:auto; background:#fff; border:1px solid var(--line); margin-top:8px; }
+svg .zid { fill:#fff; font:800 26px "Segoe UI", sans-serif; }
+svg .zrole { fill:#fff; font:600 16px "Segoe UI", sans-serif; }
+svg .zcomp { fill:#ddd; font:13px "Segoe UI", sans-serif; }
+svg .pel { fill:#fff; font:700 11px "Segoe UI", sans-serif; letter-spacing:.05em; }
+svg .cap { fill:#444; font:13px "Segoe UI", sans-serif; }
+.zones { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:12px; }
+.zc { background:#fff; border:1px solid var(--line); border-top:6px solid #333; }
+.zc.z-E { border-top-color:#1b1b1b; } .zc.z-Z1 { border-top-color:#0b5f8a; } .zc.z-Z2 { border-top-color:#2f86b0; } .zc.z-Z3 { border-top-color:#7a6a50; }
+.zh { padding:8px 10px 4px; font-size:15px; }
+.zh span { display:block; color:var(--mute); font-size:12px; }
+.zc ul { margin:0; padding:2px 10px 10px 26px; font-size:13px; }
+.grp h3 { display:flex; align-items:center; gap:10px; font-size:17px; margin:26px 0 8px; }
+.gid { background:var(--ink); color:#fff; width:30px; height:30px; display:inline-grid; place-items:center; font-weight:800; }
+.sub { margin-left:auto; font-size:14px; color:var(--mute); font-weight:600; }
+.item { display:grid; grid-template-columns:64px 1fr; background:#fff; border:1px solid var(--line); margin-bottom:8px; break-inside:avoid; }
+.qty { background:#f0eee8; display:grid; place-items:center; font-size:18px; text-align:center; padding:4px; border-right:1px solid var(--line); }
+.body { padding:9px 12px; }
+.name { font-weight:700; font-size:15px; }
+.name a { color:var(--ink); text-decoration-color:var(--acc); text-underline-offset:3px; }
+.row { font-size:13.5px; margin-top:3px; }
+.k { display:inline-block; min-width:56px; font-weight:700; color:var(--mute); font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
+.price { margin-top:6px; font-size:13.5px; }
+.tag { font-size:11px; padding:1px 7px; border-radius:3px; margin-left:6px; white-space:nowrap; font-weight:600; }
+.t-e { background:#e3f1e6; color:#1e6b33; } .t-eo { background:#f8e5e1; color:#9b2c1a; }
+.t-w { background:#e6eef7; color:#1d4f86; } .t-est { background:#efede7; color:#6b5f45; } .t-have { background:#ecebe8; color:#444; }
+table { width:100%; border-collapse:collapse; background:#fff; font-size:13.5px; margin-top:8px; }
+th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+th { background:var(--ink); color:#fff; font-weight:600; }
+.scroll { overflow-x:auto; }
+pre { background:#fff; border:1px solid var(--line); padding:10px 12px; font-size:13px; white-space:pre-wrap; }
+ol li, ul.plain li { margin-bottom:5px; }
+.total { font-size:18px; font-weight:800; }
+footer { color:var(--mute); font-size:12px; margin-top:30px; }
+@media (max-width:560px) { h1 { font-size:26px; } .item { grid-template-columns:48px 1fr; } .qty { font-size:15px; } }
+@page { size:A4; margin:12mm 11mm; }
+@media print {
+  body { background:#fff; font-size:12.5px; }
+  .wrap { max-width:none; padding:0 0 10px; }
+  header { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .item, .zc, .stat, .note, table, svg.truck { break-inside:avoid; }
+  h2 { break-after:avoid; } .grp h3 { break-after:avoid; }
+  .pb { break-before:page; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+.stat { color:var(--ink); }
+h3 { break-after:avoid; }
+@media print { pre { font-size:10.5px; } }
+@media print { table { break-inside:auto !important; } tr { break-inside:avoid; } }
+</style></head>
+</head>
+<body>
+<header><div class="wrap">
+<h1>DESIGN UPDATES</h1>
+<p>Mehfooz Cargo · changes since the 8 Dec 2026 handoff pack · 9 Dec 2026 · input for the next SRS revision</p>
+<div class="stats">
+  <div class="stat"><b>5 decided</b><span>by Arsalan in the planning chat, 9 Dec</span></div>
+  <div class="stat"><b>4 proposed</b><span>recommended, waiting for a yes</span></div>
+  <div class="stat"><b>5 open</b><span>questions nobody has answered yet</span></div>
+</div>
+</div></header>
+<div class="wrap">
+
+<div class="note">
+<b>How to read the status tags.</b> <span class="tag t-e">Decided</span> Arsalan said so in the planning chat. <span class="tag t-w">Proposed</span> my recommendation, not yet accepted. <span class="tag t-eo">Open</span> a question nobody has answered yet. Figures marked "estimate" are not measured on our hardware.
+</div>
+
+<h2>1. Summary</h2>
+<div class="scroll"><table>
+<tr><th>#</th><th>Topic</th><th>Change</th><th>Status</th></tr>
+<tr><td>1</td><td>Coolers</td><td>Peltiers run only on a demo button, to show a 2 to 3 °C drop. Everything else runs all the time.</td><td><span class="tag t-e">Decided</span></td></tr>
+<tr><td>2</td><td>Truck power</td><td>The 12 V side (coolers, fans, ESP32s) runs on Li-ion cells, off the wall, for about 2 hours. The Pi has its own source (row 3).</td><td><span class="tag t-e">Decided</span></td></tr>
+<tr><td>3</td><td>Pi power</td><td>The Pi 4 runs from its own 10,000 mAh power banks, 2 of them, swapped in turn.</td><td><span class="tag t-e">Decided</span></td></tr>
+<tr><td>4</td><td>Zone nodes</td><td>ESP32 boards with Wi-Fi and Bluetooth feed sensor data to the Pi 4. Arsalan said "3 or 4"; buying 4 (3 in use, 1 spare) is my pick.</td><td><span class="tag t-e">Decided</span></td></tr>
+<tr><td>5</td><td>Zone sensors</td><td>Each zone's probes, humidity sensor and door switch move from the Pi to that zone's ESP32.</td><td><span class="tag t-e">Decided</span></td></tr>
+<tr><td>6</td><td>12 V pack</td><td>One 3S3P pack (9 high-drain 18650 cells) with a 3S BMS, a 15 A main fuse and a 12.6 V charger.</td><td><span class="tag t-w">Proposed</span></td></tr>
+<tr><td>7</td><td>Cooler switching</td><td>The Z1 and Z2 ESP32s switch their own cooler, next to its heatsink probe, instead of the Pi.</td><td><span class="tag t-w">Proposed</span></td></tr>
+<tr><td>8</td><td>Returns</td><td>Return the 2 × 12 V 10 A supplies and the power strip.</td><td><span class="tag t-w">Proposed</span></td></tr>
+<tr><td>9</td><td>Hop layout</td><td>Pi → router ("the wild") → hop laptop → server laptop, with the hop and the server on two separate laptops.</td><td><span class="tag t-w">Proposed</span></td></tr>
+<tr><td>10</td><td>ESP32 to Pi link</td><td>Wi-Fi or a wired serial link over the 6-core cable.</td><td><span class="tag t-eo">Open</span></td></tr>
+<tr><td>11</td><td>Power bank swap</td><td>Swapping banks reboots the Pi. Accept the reboot, or buy a bank with pass-through charging.</td><td><span class="tag t-eo">Open</span></td></tr>
+<tr><td>12</td><td>Blocking at the hop</td><td>The hop detects attacks; it does not block them. Arsalan expects the demo to "prevent" attacks, so blocking at the hop would be a new requirement.</td><td><span class="tag t-eo">Open</span></td></tr>
+<tr><td>13</td><td>Driving demo</td><td>A small motor so the truck can move. Arsalan mentioned it as an assumption, not a decision.</td><td><span class="tag t-eo">Open</span></td></tr>
+<tr><td>14</td><td>Hop capture tool</td><td>The hop uses tcpdump, which needs Linux, but the team rule says the hop runs on a teammate's Windows laptop. Needs a Windows capture tool (for example tshark with Npcap, not tested) or a Linux hop.</td><td><span class="tag t-eo">Open</span></td></tr>
+</table></div>
+
+<h2>2. Power design</h2>
+<h3>2.1 Coolers on a demo button <span class="tag t-e">Decided</span></h3>
+<p>Arsalan, 9 Dec: the Peltiers "will only SHOW look the temperature goes down", using a "demo button". This cuts the power need from about 150 W all the time to short bursts.</p>
+<div class="scroll"><table>
+<tr><th>One Peltier at 12 V</th><th>Value</th></tr>
+<tr><td>Current</td><td>about 5 A (4.5 to 6 A; datasheet maximum 6.4 A)</td></tr>
+<tr><td>Power</td><td>about 60 W; with its 2 fans, about 65 W per kit</td></tr>
+<tr><td>Limit</td><td>14.4 V maximum (HB TEC1-12706 datasheet)</td></tr>
+<tr><td>Rule</td><td>The hot-side fan must run whenever the Peltier runs, or the Peltier dies within seconds.</td></tr>
+</table></div>
+
+<h3>2.2 Two separate power sources on the truck</h3>
+<div class="scroll"><table>
+<tr><th>Source</th><th>Powers</th><th>Status</th></tr>
+<tr><td>10,000 mAh power bank, USB-C 5 V 3 A (2 banks, swapped)</td><td>Pi 4 and the parts wired to it: GPS, clock, motion sensor, OLED, LEDs, buzzer, bay lid switch, outside-air probe</td><td><span class="tag t-e">Decided</span></td></tr>
+<tr><td>3S3P Li-ion pack, 9 to 12.6 V</td><td>2 Peltier kits, bay fan, and the ESP32s through a 12 V to 5 V buck converter</td><td><span class="tag t-w">Proposed</span></td></tr>
+</table></div>
+<p>The power bank must hold a steady 5.1 V at 3 A; many sag, and the Pi then slows itself down. Keeping the Pi on its own source means a cooler switching on can never reset it. The part list already gave the Pi its own supply for this reason.</p>
+
+<h3>2.3 Energy for 2 hours, without the Pi (estimate)</h3>
+<div class="scroll"><table>
+<tr><th>Load</th><th>Power while on</th><th>Time on</th><th>Energy</th></tr>
+<tr><td>3 × ESP32 on Wi-Fi</td><td>about 1.8 W</td><td>2 h</td><td>about 4 Wh</td></tr>
+<tr><td>Probes and door switches</td><td>about 0.1 W</td><td>2 h</td><td>about 0.2 Wh</td></tr>
+<tr><td>Bay exhaust fan</td><td>about 2 W</td><td>2 h</td><td>about 4 Wh</td></tr>
+<tr><td>2 Peltier kits</td><td>about 130 W together</td><td>30 min of demos in total (assumption)</td><td>about 65 Wh</td></tr>
+<tr><td>Converter losses</td><td></td><td></td><td>about 5 Wh</td></tr>
+<tr><td><b>Total</b></td><td></td><td></td><td><b>about 78 Wh</b></td></tr>
+</table></div>
+<p>The coolers take about 85 % of the energy. A 3S3P pack of 3000 mAh cells (LG HG2) holds about 100 Wh. With 2500 mAh cells (Samsung 25R) it holds about 83 Wh, which leaves almost no margin, so 3000 mAh cells are the better buy.</p>
+
+<h3>2.4 The 12 V pack <span class="tag t-w">Proposed</span></h3>
+<ol>
+<li><b>3 cells in series (3S):</b> 12.6 V full, 11.1 V normal, about 9 V empty. Under the Peltier's 14.4 V limit at every charge level.</li>
+<li><b>3 groups in parallel (3P):</b> both coolers draw about 12 A, so each cell gives about 4 A. That needs high-drain cells (LG HG2, Molicel P28A, Samsung 25R).</li>
+<li><b>BMS</b> (battery management system): a guard board on the pack. It cuts charging at 4.2 V per cell, cuts the output at about 2.5 to 3 V per cell, cuts it on a short circuit or too much current, and keeps the 3 groups at the same charge. Board on the shopping list: 3S, 40 A, with balancing. I first said 25 A; Electrobes lists no 25 A board, and the 40 A one costs Rs 280. The connector also changed from XT60 to XT30, because XT60 is out of stock and XT30 is rated 30 A against our 12 A.</li>
+<li><b>Charging:</b> a 12.6 V 2 A Li-ion charger into the BMS. The old 12 V supplies cannot do this. Rule: charge first, then demo, and never charge unattended. The pack is sized for both coolers at once, so it also covers one at a time.</li>
+<li><b>Build:</b> spot-welded with nickel strip by a battery shop. Never solder onto the cells.</li>
+<li><b>Cells:</b> fakes are common. All 9 must be the same model and at the same charge level. A real 18650 weighs 43 to 48 g.</li>
+</ol>
+
+<h3>2.5 Wiring map <span class="tag t-w">Proposed</span></h3>
+<pre>3S3P pack + BMS  ←  12.6 V charger
+  → XT30 → 15 A main fuse → DC main switch
+      → 10 A fuse → MOSFET 1 (ESP32 Z1 pin) → Peltier Z1 + its 2 fans
+      → 10 A fuse → MOSFET 2 (ESP32 Z2 pin) → Peltier Z2 + its 2 fans
+      → 3 A fuse  → bay exhaust fan
+      → LM2596 buck, set to 5.0 V → 5V/VIN of ESP32 Z1, Z2, Z3 (over the 6-core zone cables)
+
+Power bank (5 V 3 A, USB-C) → Pi 4 → GPS, clock, motion sensor, OLED, LEDs, buzzer, lid switch</pre>
+<p>If the ESP32s talk to the Pi over a wire, the pack ground and the Pi ground must be joined at one point. Over Wi-Fi they can stay apart.</p>
+
+<h3>2.6 Parts that change</h3>
+<ol>
+<li><b>Return</b> <span class="tag t-w">Proposed</span>: 2 × 12 V 10 A wall supplies (they cannot charge lithium), and the power strip (a DC switch replaces it). <b>This changes my earlier advice</b> to keep them for bench work: they have no job on the truck, and returning them pays for most of the Electrobes order.</li>
+<li><b>Keep for desk work:</b> the Pi's USB-C 5.1 V 3 A supply.</li>
+<li><b>Everything else stays.</b> The Peltiers, fans, MOSFET modules, 32 V blade fuses and 1.5 mm² wire all work from 9 to 12.6 V.</li>
+<li>Full list, prices and shops: see <i>Li-ion Shopping List.pdf</i>.</li>
+</ol>
+
+<h2>3. ESP32 zone nodes</h2>
+<h3>3.1 The boards <span class="tag t-e">Decided</span></h3>
+<p>Arsalan, 9 Dec: "3 esp32's they feed sensor and data to r.pi4", then "3 or 4 esp32 with wifi and bluettoth". My pick: buy 4 ESP32 WROOM-32 dev boards, one each for Z1, Z2 and Z3, and one spare.</p>
+<p>Cost to keep in mind: the ESP32s add a firmware job (C or MicroPython) for whoever builds the sensors, and they do not change the results for RQ1, RQ2 or RQ3.</p>
+<div class="scroll"><table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Chip voltage</td><td>3.3 V. Its pins are 3.3 V only: never feed 5 V into a GPIO pin.</td></tr>
+<tr><td>Board input</td><td>5 V on the 5V/VIN pin (or USB at the desk). The board's own regulator makes 3.3 V.</td></tr>
+<tr><td>Never</td><td>12 V on VIN. The small regulator would burn off about 2 W and overheat.</td></tr>
+<tr><td>Current</td><td>about 100 to 150 mA normal, about 240 mA peak when Wi-Fi transmits (Espressif datasheet). Espressif recommends a supply that can give 500 mA per board.</td></tr>
+<tr><td>Sensors</td><td>DS18B20 (3.0 to 5.5 V) and DHT22 (3.3 to 6 V) run from the board's 3.3 V pin. The door switch goes between a pin and GND, with the internal pull-up on.</td></tr>
+</table></div>
+
+<h3>3.2 What moves to the ESP32s <span class="tag t-e">Decided</span> for sensors, <span class="tag t-w">Proposed</span> for the coolers</h3>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Before (part list)</th><th>Now</th></tr>
+<tr><td>DS18B20 cargo probes (Z1, Z2, Z3) and heatsink probes (Z1, Z2)</td><td>all on one Pi pin</td><td>each zone's probes on that zone's ESP32</td></tr>
+<tr><td>DS18B20 outside-air probe</td><td>Pi</td><td>stays on the Pi</td></tr>
+<tr><td>DHT22 × 3 and zone door switches × 3</td><td>Pi</td><td>zone ESP32</td></tr>
+<tr><td>Bay lid switch, GPS, clock, motion sensor, OLED, LEDs, buzzer</td><td>Pi</td><td>stay on the Pi</td></tr>
+<tr><td>MOSFET modules × 2</td><td>switched by the Pi</td><td>switched by the ESP32 in Z1 and Z2 (they trigger from 3.3 V). Each cooler is then cut off next to its own heatsink probe.</td></tr>
+<tr><td>6-core cable to each zone</td><td>separate sensor wires</td><td>5 V and ground, plus data if the link is wired</td></tr>
+<tr><td>4.7 kΩ pull-up</td><td>1 for one bus</td><td>1 per ESP32</td></tr>
+</table></div>
+
+<h3>3.3 The link to the Pi <span class="tag t-eo">Open</span></h3>
+<ol>
+<li><b>Wi-Fi:</b> no data wires, and the Pi's power bank stays fully separate. It is a new wireless link, and the panel will ask how it is protected.</li>
+<li><b>Wired serial over the 6-core cable:</b> counts as inside the truck, so it is easier to defend. The two grounds must be joined.</li>
+</ol>
+
+<h2 class="pb">4. Network and the hop</h2>
+<h3>4.1 What the hop is</h3>
+<p>The hop stands for everything between the truck and our server that we do not control: the mobile network, a roadside or warehouse gateway, a cloud relay. It holds no keys, so OSCORE keeps the data sealed end to end. There is only one hop, and it is not on the truck.</p>
+<p>Its jobs:</p>
+<ol>
+<li>Relay every encrypted CoAP packet from the truck (UDP 5683) to the server (UDP 5684), and the answers back.</li>
+<li>Decode only the header fields OSCORE leaves visible: CoAP type and code, options, message ID, token, OSCORE key ID, sequence number, packet size.</li>
+<li>Log one header line per packet, with no payload. These lines train the ML detector and feed it when it runs.</li>
+<li>Capture traffic with tcpdump (headers only), to see scans that never reach hop.py.</li>
+<li>Run the ML detector (RQ2): rules layer, then the trained model, then an alert to the dashboard.</li>
+<li>Raise the simple flood alert (REQ-HOP-4).</li>
+<li>Serve its view on port 8081, so the dashboard can show that the hop sees only headers and ciphertext.</li>
+<li>Attack on purpose in the lab (/tamper, /replay, /replay_old), so the server can be seen rejecting them.</li>
+</ol>
+
+<h3>4.2 Layout <span class="tag t-w">Proposed</span></h3>
+<pre>[ESP32 Z1, Z2, Z3] → [Truck Pi 4] → [Wi-Fi router] → [Hop laptop] → [Server laptop]
+  read sensors,        gateway:        "the wild",      relay, log,     decrypt, check,
+  switch coolers       package,        attacks          ML detector,    store, dashboard,
+                       encrypt, guard  travel here      no keys         blockchain</pre>
+<ol>
+<li>All devices sit on the router's Wi-Fi, so every packet crosses a real network.</li>
+<li>The hop and the server run on <b>two separate laptops</b>. Today they share one laptop, and the panel can ask how the hop is untrusted when it sits on the trusted server's machine.</li>
+<li>The server then listens on its LAN address instead of 127.0.0.1 (affects REQ-SRV-1 and REQ-SRV-8).</li>
+<li>A second Raspberry Pi as the hop is slightly more realistic and matches the proposal, but costs a Pi. Two laptops cost nothing.</li>
+</ol>
+<div class="scroll"><table>
+<tr><th>Rejected for the hop</th><th>Why</th></tr>
+<tr><td>The router itself</td><td>A stock router only forwards packets. It cannot run hop.py, log headers, run the detector, capture traffic or serve the 8081 page.</td></tr>
+<tr><td>An ESP32</td><td>No Linux, no Python, no tcpdump. All hop code would need rewriting in C, and a flood test would measure the ESP32's limits, not the detector.</td></tr>
+<tr><td>Hop on the server laptop (today)</td><td>The "middle" and the "end" are the same machine.</td></tr>
+</table></div>
+
+<h3>4.3 Attack demo through the hop</h3>
+<p>Possible, and half of it works in the code today: attack_tests.py runs the first four attacks through the hop and reports 5 of 5 crypto attacks rejected. You see each result on the dashboard counters (tampered, replayed, unprotected, handshakes failed) and on the attack console (port 8095). The attacker should be a third device: a laptop attacking itself never sends traffic over the network.</p>
+<div class="scroll"><table>
+<tr><th>Attack</th><th>From</th><th>What stops it</th><th>Works today</th></tr>
+<tr><td>Change a packet (tamper)</td><td>hop (/tamper)</td><td>OSCORE integrity check, server answers 4.01</td><td>Yes</td></tr>
+<tr><td>Resend an old packet (replay)</td><td>hop (/replay, /replay_old)</td><td>OSCORE replay window</td><td>Yes</td></tr>
+<tr><td>Unencrypted fake reading</td><td>attacker laptop</td><td>server accepts only OSCORE</td><td>Yes</td></tr>
+<tr><td>Fake truck (rogue node)</td><td>attacker laptop</td><td>EDHOC refuses unknown credentials</td><td>Yes</td></tr>
+<tr><td>Flood aimed at the truck Pi</td><td>attacker laptop (flood.py)</td><td>Pi guard: the kernel drops the attacker</td><td>Yes</td></tr>
+<tr><td>Slow or pulsing flood through the hop</td><td>attacker laptop</td><td>ML detector at the hop</td><td>Needs the RQ2 detector</td></tr>
+<tr><td>Hop drops or delays packets</td><td>hop</td><td>detector sees gaps; server sees missing sequence numbers</td><td>Needs the RQ2 detector</td></tr>
+<tr><td>Network scan</td><td>attacker laptop</td><td>detector, from the hop's capture</td><td>Needs the RQ2 detector</td></tr>
+</table></div>
+<div class="note cold"><b>Limit:</b> the hop detects; it does not block. Blocking at the hop would be a new requirement (firewall rules on the hop laptop). The RQ2 detector plan is approved but on hold until the team says go. <span class="tag t-eo">Open</span></div>
+
+<h2>5. Driving demo <span class="tag t-eo">Open</span></h2>
+<p>If the truck should move: 2 × 12 V geared DC motors (JGB37-520 type, 30 to 100 RPM, about 3 to 10 W each) on the 12 V pack, with a motor driver (BTS7960, or a smaller 3 to 4 A driver) that the Pi controls. A Segway or hoverboard motor is far too big (250 to 350 W at 36 V, about 3 kg). With 8 cm wheels at 60 RPM the truck moves about 15 m per minute. Weigh the finished truck before choosing the gear ratio.</p>
+
+<h2>6. Options dropped on 9 Dec</h2>
+<div class="scroll"><table>
+<tr><th>Earlier recommendation</th><th>Replaced by</th><th>Why</th></tr>
+<tr><td>Wall power only; the 12 V supplies stand in for the truck's engine</td><td>Li-ion on the truck</td><td>Arsalan wants the truck to run off the wall.</td></tr>
+<tr><td>A 1000 VA computer UPS for the whole truck</td><td>Li-ion pack</td><td>It was sized for coolers running all the time. With coolers only on a demo button, a small battery is enough, and a UPS cannot travel.</td></tr>
+<tr><td>12 V 7 Ah lead-acid battery, a 100 W USB-C power bank, or an RC LiPo</td><td>3S3P Li-ion pack</td><td>Arsalan asked for Li-ion cells. The lead-acid battery weighs about 2.2 kg; the LiPo needs a balance charger and a fire bag.</td></tr>
+<tr><td>Geekworm X728 UPS board with 4 cells for the Pi</td><td>2 × 10,000 mAh power banks</td><td>Arsalan's choice. Cost: a bank swap reboots the Pi (open item 11).</td></tr>
+<tr><td>Second Raspberry Pi as the hop</td><td>Two separate laptops (hop and server)</td><td>Fixes the "same machine as the server" weakness at no cost. A second Pi is still slightly more realistic.</td></tr>
+<tr><td>Keep the 12 V supplies and power strip for bench work</td><td>Return them</td><td>See 2.6.</td></tr>
+</table></div>
+
+<h2>7. Bench tests before the demo</h2>
+<ol>
+<li>Measure the real draw of one cooler kit and of both, with a DC wattmeter. That confirms the pack size.</li>
+<li>Test the 2 to 3 °C drop: the probe near the cold heatsink drops first, the cargo-air probe later. Tell the panel the model cools a little; it does not refrigerate.</li>
+<li>Run the Pi on each power bank and check for under-voltage with <code>vcgencmd get_throttled</code> (0x0 means no problem).</li>
+<li>Set the LM2596 to 5.0 V with the multimeter before any ESP32 is connected.</li>
+<li>Weigh the finished truck before choosing motors, if the driving demo goes ahead.</li>
+</ol>
+
+<h2>8. What the SRS will need</h2>
+
+<p>Edits go into the saved Mehfooz_SRS_V1.docx in place, after a backup. Items still open go in as TBD until they are settled. SRS rules still apply: numbered lists, no time values, no operating system claims, proposed designs only. The runtimes, speeds and demo times in this note stay out of the SRS.</p>
+<ol>
+<li><b>Hardware interfaces:</b> add the ESP32 zone nodes, the 12 V Li-ion pack with BMS and fuses, and the Pi on its power bank.</li>
+<li><b>Overall description (2.1, 2.4, 2.5) and 3.4:</b> the three-layer path ESP32 → Pi gateway → hop → server.</li>
+<li><b>Deployment figures (Figures 1, 3, 16) and the ports table:</b> the hop on its own device, once the layout is chosen.</li>
+<li><b>REQ-SRV-1 and REQ-SRV-8:</b> server address changes from 127.0.0.1 to its LAN address, if the hop moves to its own laptop.</li>
+<li><b>Differences from the proposal, TBD-1 (hop device) and TBD-4 (two or three zones):</b> update or close them.</li>
+<li><b>Security requirements:</b> if the ESP32 link is Wi-Fi or Bluetooth, add how that link is protected.</li>
+<li><b>Safety requirements:</b> battery protection (BMS, main fuse, hot-side fan rule).</li>
+</ol>
+
+<h2>9. Questions to settle</h2>
+<ol>
+<li>ESP32 to Pi: Wi-Fi or wired over the 6-core cable?</li>
+<li>Hop: two separate laptops with the router as the network, a second Pi, or keep the single laptop?</li>
+<li>Power bank swap: accept a Pi reboot at each swap, or buy a bank with pass-through charging?</li>
+<li>Add blocking at the hop, or keep it detect-only?</li>
+<li>Do we add the driving demo?</li>
+<li>Hop capture on a Windows laptop: a Windows capture tool, or run the hop on Linux?</li>
+</ol>
+
+<footer>Prepared 9 Dec 2026 from the planning chat of the same day. Sources: TEC1-12706 datasheet (HB), Espressif ESP32 datasheet, Electrobes product pages, FYP PART LIST (7 Dec 2026).</footer>
+</div>
+
+</body></html>

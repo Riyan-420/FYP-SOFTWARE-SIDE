@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Li-ion Shopping List</title>
+<style>
+:root { --ink:#141414; --mute:#5c5c5c; --line:#d9d6cf; --paper:#faf9f6; --acc:#e85d04; --cold:#0b5f8a; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width:960px; margin:0 auto; padding:0 18px 40px; }
+header { background:var(--ink); color:#fff; border-bottom:6px solid var(--acc); }
+header .wrap { padding:26px 18px 22px; }
+h1 { margin:0; font-size:34px; letter-spacing:.06em; font-weight:800; }
+header p { margin:6px 0 0; color:#cfcfcf; font-size:14px; }
+h2 { font-size:20px; margin:34px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--ink); text-transform:uppercase; letter-spacing:.05em; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:18px; }
+.stat { background:#fff; border:1px solid var(--line); border-left:5px solid var(--acc); padding:10px 12px; }
+.stat b { display:block; font-size:22px; }
+.stat span { color:var(--mute); font-size:13px; }
+.note { background:#fff4ec; border:1px solid #f3c7a6; border-left:5px solid var(--acc); padding:10px 14px; margin:12px 0; }
+.note.cold { background:#eef5f9; border-color:#b9d4e3; border-left-color:var(--cold); }
+svg.truck { width:100%; height:auto; background:#fff; border:1px solid var(--line); margin-top:8px; }
+svg .zid { fill:#fff; font:800 26px "Segoe UI", sans-serif; }
+svg .zrole { fill:#fff; font:600 16px "Segoe UI", sans-serif; }
+svg .zcomp { fill:#ddd; font:13px "Segoe UI", sans-serif; }
+svg .pel { fill:#fff; font:700 11px "Segoe UI", sans-serif; letter-spacing:.05em; }
+svg .cap { fill:#444; font:13px "Segoe UI", sans-serif; }
+.zones { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:12px; }
+.zc { background:#fff; border:1px solid var(--line); border-top:6px solid #333; }
+.zc.z-E { border-top-color:#1b1b1b; } .zc.z-Z1 { border-top-color:#0b5f8a; } .zc.z-Z2 { border-top-color:#2f86b0; } .zc.z-Z3 { border-top-color:#7a6a50; }
+.zh { padding:8px 10px 4px; font-size:15px; }
+.zh span { display:block; color:var(--mute); font-size:12px; }
+.zc ul { margin:0; padding:2px 10px 10px 26px; font-size:13px; }
+.grp h3 { display:flex; align-items:center; gap:10px; font-size:17px; margin:26px 0 8px; }
+.gid { background:var(--ink); color:#fff; width:30px; height:30px; display:inline-grid; place-items:center; font-weight:800; }
+.sub { margin-left:auto; font-size:14px; color:var(--mute); font-weight:600; }
+.item { display:grid; grid-template-columns:64px 1fr; background:#fff; border:1px solid var(--line); margin-bottom:8px; break-inside:avoid; }
+.qty { background:#f0eee8; display:grid; place-items:center; font-size:18px; text-align:center; padding:4px; border-right:1px solid var(--line); }
+.body { padding:9px 12px; }
+.name { font-weight:700; font-size:15px; }
+.name a { color:var(--ink); text-decoration-color:var(--acc); text-underline-offset:3px; }
+.row { font-size:13.5px; margin-top:3px; }
+.k { display:inline-block; min-width:56px; font-weight:700; color:var(--mute); font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
+.price { margin-top:6px; font-size:13.5px; }
+.tag { font-size:11px; padding:1px 7px; border-radius:3px; margin-left:6px; white-space:nowrap; font-weight:600; }
+.t-e { background:#e3f1e6; color:#1e6b33; } .t-eo { background:#f8e5e1; color:#9b2c1a; }
+.t-w { background:#e6eef7; color:#1d4f86; } .t-est { background:#efede7; color:#6b5f45; } .t-have { background:#ecebe8; color:#444; }
+table { width:100%; border-collapse:collapse; background:#fff; font-size:13.5px; margin-top:8px; }
+th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+th { background:var(--ink); color:#fff; font-weight:600; }
+.scroll { overflow-x:auto; }
+pre { background:#fff; border:1px solid var(--line); padding:10px 12px; font-size:13px; white-space:pre-wrap; }
+ol li, ul.plain li { margin-bottom:5px; }
+.total { font-size:18px; font-weight:800; }
+footer { color:var(--mute); font-size:12px; margin-top:30px; }
+@media (max-width:560px) { h1 { font-size:26px; } .item { grid-template-columns:48px 1fr; } .qty { font-size:15px; } }
+@page { size:A4; margin:12mm 11mm; }
+@media print {
+  body { background:#fff; font-size:12.5px; }
+  .wrap { max-width:none; padding:0 0 10px; }
+  header { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .item, .zc, .stat, .note, table, svg.truck { break-inside:avoid; }
+  h2 { break-after:avoid; } .grp h3 { break-after:avoid; }
+  .pb { break-before:page; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+.stat { color:var(--ink); }
+h3 { break-after:avoid; }
+</style></head>
+</head>
+<body>
+<header><div class="wrap">
+<h1>LI-ION SHOPPING LIST</h1>
+<p>Mehfooz Cargo truck model · what to buy, what to return, what stays · prices checked 9 Dec 2026, for the shop trip on 10 Dec 2026</p>
+<div class="stats">
+  <div class="stat"><b>Rs 22,070</b><span>must-buy parts for the battery and the ESP32 zone nodes</span></div>
+  <div class="stat"><b>Rs 10,000</b><span>2 power banks for the Pi (estimate)</span></div>
+  <div class="stat"><b>Rs 550</b><span>optional extras</span></div>
+  <div class="stat"><b>up to Rs 5,040</b><span>back from returns, if the shops take them</span></div>
+</div>
+</div></header>
+<div class="wrap">
+
+<div class="note">
+<b>How to read the prices.</b> Green tag = Electrobes website, in stock on 9 Dec 2026. Blue = another shop's website on the same day. Grey = my estimate, not checked. Stock changes overnight: send Electrobes a WhatsApp before you leave.
+</div>
+
+<h2>1. Why the list changed</h2>
+<ol>
+<li>The Peltier coolers now run only when someone presses the demo button, so the truck can carry its own battery instead of needing the wall.</li>
+<li>The 12 V side (coolers, fans, ESP32s) runs from one 3S3P Li-ion pack: 9 cells, 3 in series and 3 in parallel. It gives 12.6 V full, 11.1 V normal and about 9 V empty. That range is safe for the Peltiers (limit 14.4 V), the 12 V fans and the MOSFET modules.</li>
+<li>The Pi 4 runs from its own 10,000 mAh power banks (2, swapped in turn), so the coolers switching on can never reset it.</li>
+<li>Each cargo zone (Z1, Z2, Z3) gets its own ESP32 board with Wi-Fi and Bluetooth. We buy 4: three in use and one spare.</li>
+<li>The two 12 V 10 A wall supplies and the power strip lose their job on the truck, so they go back.</li>
+</ol>
+
+<h2>2. Buy</h2>
+
+<section class="grp"><h3><span class="gid">A</span>Electrobes, H-13<span class="sub">Rs 5,110</span></h3>
+<div class="item"><div class="qty"><b>4</b></div><div class="body">
+  <div class="name">A1. <a href="https://electrobes.com/product/esp32-wroom-32-38-pins-wifibluetooth-mcu-module/">ESP32 WROOM-32 dev board, 38 pins, Wi-Fi + Bluetooth</a></div>
+  <div class="row"><span class="k">Where</span>One on the junction board of Z1, Z2 and Z3. The fourth is the spare.</div>
+  <div class="row"><span class="k">Why</span>Each zone reads its own probes, humidity sensor and door switch, and the Z1 and Z2 boards switch their own cooler.</div>
+  <div class="row"><span class="k">Power</span>5 V into the 5V/VIN pin from the buck converter (A3). The board makes its own 3.3 V. Never put 12 V on VIN.</div>
+  <div class="price">Rs 1,150 × 4 = <b>Rs 4,600</b> <span class="tag t-e">Electrobes · in stock</span></div>
+</div></div>
+<div class="item"><div class="qty"><b>1</b></div><div class="body">
+  <div class="name">A2. <a href="https://electrobes.com/product/3s-40a-12-6v-cell-18650-li-ion-lithium-battery-charging-bms-pcb-board-with-protection-charger-module">3S 40 A BMS (battery protection board) with balancing</a></div>
+  <div class="row"><span class="k">Where</span>Fixed onto the battery pack</div>
+  <div class="row"><span class="k">Why</span>Stops overcharge, deep drain and short circuits, and keeps the 3 cell groups level. Both coolers draw about 12 A, so 40 A leaves plenty of room. Electrobes does not list a 25 A board; the 40 A one costs only Rs 280.</div>
+  <div class="price">Rs 280 × 1 = <b>Rs 280</b> <span class="tag t-e">Electrobes · in stock</span></div>
+</div></div>
+<div class="item"><div class="qty"><b>1</b></div><div class="body">
+  <div class="name">A3. <a href="https://electrobes.com/product/lm2596-buck-adjustable-step-down-power-supply-module-dc-dc-converter">LM2596 buck converter (12 V down to 5 V)</a></div>
+  <div class="row"><span class="k">Where</span>Electronics bay, after the main switch</div>
+  <div class="row"><span class="k">Why</span>Feeds 5 V to the three ESP32s over the zone cables. Three boards peak under 1 A; this module gives up to 3 A.</div>
+  <div class="row"><span class="k">First</span>Turn its screw until the multimeter reads 5.0 V at the output BEFORE any ESP32 is connected. Out of the box it can be set to anything.</div>
+  <div class="price">Rs 150 × 1 = <b>Rs 150</b> <span class="tag t-e">Electrobes · in stock</span></div>
+</div></div>
+<div class="item"><div class="qty"><b>1</b></div><div class="body">
+  <div class="name">A4. <a href="https://electrobes.com/product/xt30-500v-30a-male-female-bullet-connectors-plug-sockets/">XT30 connector pair (male + female)</a></div>
+  <div class="row"><span class="k">Where</span>Between the pack and the truck wiring</div>
+  <div class="row"><span class="k">Why</span>The pack unplugs for charging and travel. XT60 is out of stock; XT30 is rated 30 A and we draw about 12 A.</div>
+  <div class="price">Rs 80 × 1 = <b>Rs 80</b> <span class="tag t-e">Electrobes · in stock</span></div>
+</div></div>
+<div class="note cold">Also ask Electrobes: do they stock genuine 18650 cells, a 3S 12.6 V charger and a 3S battery level indicator, and can they (or someone they know) spot-weld a 3S3P pack? They sell spot welders, so they are the best lead.</div>
+</section>
+
+<section class="grp"><h3><span class="gid">B</span>Battery pack<span class="sub">Rs 16,460</span></h3>
+<div class="item"><div class="qty"><b>9</b></div><div class="body">
+  <div class="name">B1. High-drain 18650 cells, all the same model</div>
+  <div class="row"><span class="k">Which</span>First choice LG HG2 (3000 mAh) or Molicel P28A (2800 mAh). Samsung 25R (2500 mAh) also works, but the pack then has little spare energy for 2 hours with 30 minutes of cooler demos.</div>
+  <div class="row"><span class="k">Why</span>With both coolers on, each cell gives about 4 A. Cheap unbranded or laptop cells are safe only at 2 to 3 A.</div>
+  <div class="row"><span class="k">Buy at</span>Vape shops sell these. Online: <a href="https://vapors.pk/product/samsung-18650-battery">vapors.pk</a> Samsung 25R Rs 1,600. Online delivery can take several days, so ask local vape shops and Electrobes first. I found no confirmed shop in Islamabad or Rawalpindi.</div>
+  <div class="row"><span class="k">Check</span>Take a kitchen scale: a real cell weighs 43 to 48 g. Reject any cell with rust, weld marks or a label above 3600 mAh (fake).</div>
+  <div class="price">Rs 1,600 × 9 = <b>Rs 14,400</b> <span class="tag t-w">shop website</span></div>
+</div></div>
+<div class="item"><div class="qty"><b>1</b></div><div class="body">
+  <div class="name">B2. Pack build: nickel strip, spot welding, BMS fitted, wires and XT30 attached</div>
+  <div class="row"><span class="k">Where</span>A battery shop</div>
+  <div class="row"><span class="k">Why</span>Soldering onto the cells damages them. A spot-welded 3S3P pack is safe at 12 A.</div>
+  <div class="row"><span class="k">Ask at</span>Electrobes (H-13) · World Electronics (College Road, Rawalpindi) · the battery and solar shops on College Road and in Raja Bazaar. Not confirmed: call first.</div>
+  <div class="price">about <b>Rs 1,500</b> <span class="tag t-est">estimate</span></div>
+</div></div>
+<div class="item"><div class="qty"><b>1</b></div><div class="body">
+  <div class="name">B3. <a href="https://shehzadelectronics.com/product/12-6v-2a-li-ion-battery-charger-for-3s-lithium-ion-batteries-auto-cut-off-with-led-indicator/">12.6 V 2 A Li-ion charger for 3S packs, with auto cut-off</a></div>
+  <div class="row"><span class="k">Where</span>Home and demo table</div>
+  <div class="row"><span class="k">Why</span>The 12 V wall supplies cannot charge lithium. A 3S pack needs exactly 12.6 V with the current limited. It plugs into the pack through the BMS.</div>
+  <div class="row"><span class="k">Buy at</span>Shahzad Electronics online Rs 560. Also ask Electrobes and World Electronics.</div>
+  <div class="price">Rs 560 × 1 = <b>Rs 560</b> <span class="tag t-w">shop website</span></div>
+</div></div>
+</section>
+
+<section class="grp"><h3><span class="gid">C</span>Auto-parts shop, G-9 Markaz<span class="sub">Rs 500</span></h3>
+<div class="item"><div class="qty"><b>1</b></div><div class="body">
+  <div class="name">C1. DC main on/off switch, rated 15 A or more at 12 V</div>
+  <div class="row"><span class="k">Where</span>On the pack output, next to the main fuse</div>
+  <div class="row"><span class="k">Why</span>Replaces the power strip. One switch turns the whole 12 V side off.</div>
+  <div class="price">about <b>Rs 300</b> <span class="tag t-est">estimate</span></div>
+</div></div>
+<div class="item"><div class="qty"><b>1</b></div><div class="body">
+  <div class="name">C2. Inline blade-fuse holder + 15 A fuse (main fuse)</div>
+  <div class="row"><span class="k">Where</span>As close to the pack's + terminal as possible</div>
+  <div class="row"><span class="k">Why</span>A shorted wire blows the fuse instead of melting. The 3 holders you have stay for cooler Z1 (10 A), cooler Z2 (10 A) and the fans (3 A).</div>
+  <div class="price">about <b>Rs 200</b> <span class="tag t-est">estimate</span></div>
+</div></div>
+</section>
+
+<section class="grp"><h3><span class="gid">D</span>Power banks for the Pi<span class="sub">Rs 10,000</span></h3>
+<div class="item"><div class="qty"><b>2</b></div><div class="body">
+  <div class="name">D1. 10,000 mAh power bank with a USB-C output of 5 V 3 A</div>
+  <div class="row"><span class="k">Where</span>Next to the electronics bay, cable to the Pi</div>
+  <div class="row"><span class="k">Check</span>The label must say 5V⎓3A (15 W) on the USB-C output. Many banks sag below 5 V and the Pi slows itself down. Test it on the Pi before the demo.</div>
+  <div class="row"><span class="k">Note</span>Swapping banks cuts power and reboots the Pi. A bank with pass-through charging (it charges while it powers the Pi) avoids the swap.</div>
+  <div class="row"><span class="k">Buy at</span>Mobile accessory shops: Jinnah Super, Blue Area, Saddar Rawalpindi</div>
+  <div class="price">about Rs 5,000 × 2 = <b>Rs 10,000</b> <span class="tag t-est">estimate</span></div>
+</div></div>
+</section>
+
+<section class="grp"><h3><span class="gid">E</span>Optional<span class="sub">Rs 550</span></h3>
+<div class="item"><div class="qty"><b>1</b></div><div class="body">
+  <div class="name">E1. USB data cable for the ESP32 (check its port: micro-USB or USB-C)</div>
+  <div class="row"><span class="k">Why</span>Only to flash the code. Skip it if you have a phone cable that carries data, not just charge.</div>
+  <div class="price">about <b>Rs 250</b> <span class="tag t-est">estimate</span></div>
+</div></div>
+<div class="item"><div class="qty"><b>1</b></div><div class="body">
+  <div class="name">E2. 3S battery level indicator</div>
+  <div class="row"><span class="k">Why</span>Shows the charge at a glance. Skip it if an ESP32 measures the pack voltage with two resistors you already have.</div>
+  <div class="row"><span class="k">Buy at</span>Electrobes or World Electronics</div>
+  <div class="price">about <b>Rs 300</b> <span class="tag t-est">estimate</span></div>
+</div></div>
+</section>
+
+<div class="note cold"><b>Only if you add the driving demo (not in the totals):</b> 2 × 12 V geared DC motors (JGB37-520 type, 30 to 100 RPM), 1 motor driver (BTS7960, or a smaller 3 to 4 A driver) and wheels. Do not use a Segway or hoverboard motor: those are 250 to 350 W at 36 V and about 3 kg each. Weigh the finished truck before you pick the motors.</div>
+
+<h2 class="pb">3. Return</h2>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Bought from</th><th>Paid</th><th>Why it goes back</th></tr>
+<tr><td>2 × 12 V 10 A power supply</td><td>Electrobes</td><td>Rs 1,920 × 2 = <b>Rs 3,840</b> <span class="tag t-e">Electrobes price</span></td><td>Wall-only. They cannot charge the lithium pack and have no job on the truck.</td></tr>
+<tr><td>Power strip with switch</td><td>G-9 Markaz</td><td>about <b>Rs 1,200</b> <span class="tag t-est">estimate</span></td><td>Wall-only. The DC main switch (C1) replaces it.</td></tr>
+<tr><td colspan="2"><b>Total back, best case</b></td><td colspan="2"><span class="total">up to Rs 5,040</span></td></tr>
+</table></div>
+<div class="note">
+<b>Expect store credit, not cash.</b> I could not find Electrobes' return policy online. Most electronics shops here give an exchange or credit, keep a cut, and want the box unopened and the receipt.<br>
+<b>Best move:</b> exchange the two supplies at Electrobes against list A. Rs 3,840 of credit against a Rs 5,110 bill leaves about <b>Rs 1,270</b> to pay. The power strip from a market shop will probably not be taken back; if not, keep it as the home charging strip.
+</div>
+
+<h2>4. Stays (already bought, no change)</h2>
+<div class="scroll"><table>
+<tr><th>Group</th><th>Parts</th><th>Note</th></tr>
+<tr><td>Sensors</td><td>7 × DS18B20 probe · 3 × DHT22 · 5 × MC-38 door switch · NEO-6M GPS · DS3231 clock · MPU6050</td><td>Zone sensors move from the Pi to that zone's ESP32. DS18B20 and DHT22 both run at 3.3 V.</td></tr>
+<tr><td>Cooling</td><td>2 × Peltier kit · spare Peltier · thermal paste · Pi armour case · 12 V bay fan</td><td>Fine from 9 to 12.6 V, under the 14.4 V limit. Fans spin a bit slower as the pack drains.</td></tr>
+<tr><td>Control</td><td>3 × 15 A MOSFET module · OLED · LED traffic light · 2 × buzzer · NPN transistors</td><td>MOSFET modules trigger from 3.3 V, so an ESP32 pin can switch them.</td></tr>
+<tr><td>Bay</td><td>Pi 4 · USB boot drive · GPIO breakout · 4 perfboards · resistors · 16 screw terminals</td><td>One 4.7 kΩ pull-up per ESP32 (you have about 10).</td></tr>
+<tr><td>Power wiring</td><td>3 × inline fuse holder + spare fuses · 3 × barrier block · crimp lugs</td><td>Blade fuses are rated 32 V DC; 12.6 V is fine.</td></tr>
+<tr><td>Wire</td><td>6-core cable · 1.5 mm² red/black · 0.5 mm² · jumper strips · breadboard</td><td>1.5 mm² carries 12 A from the pack.</td></tr>
+<tr><td>Mounting</td><td>Heat-shrink · ties · grommets · spiral wrap · gasket · foam tape · XPS foam · standoffs</td><td></td></tr>
+<tr><td>Tools</td><td>Multimeter · wire stripper</td><td>Bring the multimeter tomorrow (LM2596 setting, cell check).</td></tr>
+<tr><td>Pi USB-C 5.1 V 3 A supply</td><td>Keep for desk work</td><td>Saves the power banks for the demo. Return it only if money is tight (about Rs 2,000 more back).</td></tr>
+</table></div>
+
+<h2>5. The shop trip</h2>
+<ol>
+<li><b>Before leaving:</b> WhatsApp Electrobes (0337-7000766, messages only; phone 051-6167766). Ask: will they take back the two 12 V supplies for credit, and are the 4 ESP32s, the 40 A BMS, the LM2596 and the XT30 in stock? Take the supplies in their boxes, the receipt, the multimeter and a kitchen scale.</li>
+<li><b>Electrobes</b>, Shop 102, 1st floor, U-Tower, opposite NUST Gate 2, H-13: return the supplies, buy list A, ask about cells, charger, indicator and pack building.</li>
+<li><b>G-9 Markaz / Karachi Company:</b> try returning the power strip, buy list C at an auto-parts shop.</li>
+<li><b>World Electronics</b>, Raza Plaza, DAV College Road, Rawalpindi (0321-5355859): charger, indicator and pack build if Electrobes can't.</li>
+<li><b>Mobile accessory shop</b> (Jinnah Super, Blue Area or Saddar): 2 power banks (list D).</li>
+<li><b>Cells:</b> a local vape shop if one has a genuine model; otherwise order online today, as delivery takes days.</li>
+</ol>
+
+<h2>6. Totals</h2>
+<div class="scroll"><table>
+<tr><th>Item</th><th>Amount</th></tr>
+<tr><td>A. Electrobes (4 ESP32 + BMS + buck + XT30)</td><td>Rs 5,110</td></tr>
+<tr><td>B. Battery pack (cells + build + charger)</td><td>Rs 16,460</td></tr>
+<tr><td>C. Auto-parts (switch + main fuse)</td><td>Rs 500</td></tr>
+<tr><td><b>Must-buy subtotal</b></td><td><b>Rs 22,070</b></td></tr>
+<tr><td>D. Power banks for the Pi</td><td>Rs 10,000</td></tr>
+<tr><td>E. Optional extras</td><td>Rs 550</td></tr>
+<tr><td><b>Everything</b></td><td><b>Rs 32,620</b></td></tr>
+<tr><td>Minus returns, best case</td><td>− Rs 5,040</td></tr>
+<tr><td><b>Net spend, best case</b></td><td><span class="total">Rs 27,580</span></td></tr>
+</table></div>
+<p>Checked prices: Rs 20,070 (list A, cells, charger). Estimates: Rs 12,550. Expect the real bill within about ±15 %.</p>
+
+<footer>Prepared 9 Dec 2026 for Mehfooz Cargo (FYP). Shop details from the earlier part list and the shops' own websites. Prices and stock change daily.</footer>
+</div>
+
+</body></html>
