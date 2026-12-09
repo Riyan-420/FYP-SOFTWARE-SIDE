@@ -60,10 +60,10 @@ Two environment variables say where the private folders are:
 ## Bring everything up (after a reboot), PowerShell
 
 ```powershell
+# (run from the repository root)
 # 1. database
-& "C:\Users\arehm\OneDrive\Desktop\FYP\08 Blockchain\chain-core\start_db.ps1"
-# 2. server (software repo), writing salted readings to PostgreSQL
-cd "C:\Users\arehm\OneDrive\Desktop\FYP\updated fyp files DEC\FYP SOFTWARE SIDE (repo)"
+& .\blockchain\chain-core\start_db.ps1
+# 2. server, writing salted readings to PostgreSQL
 $env:DATABASE_URL = (Get-Content "$env:MEHFOOZ_SECRETS\chain-core.env" | Select-String '^DATABASE_URL=').Line.Substring(13)
 .\.venv\Scripts\python server\server.py
 # 3. hop (software repo). Restart the hop whenever you restart the server, or the Pi stays stuck.

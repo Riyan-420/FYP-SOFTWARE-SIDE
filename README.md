@@ -1,12 +1,13 @@
 # Mehfooz Cargo: software side
 
-Secure monitoring for a cold-chain cargo truck. A Raspberry Pi 4 in the truck sends encrypted sensor readings to a server, and also guards itself against network floods. This repository holds all the software for the Final Year Project. There are four parts: they run on different machines but work as one system.
+Secure monitoring for a cold-chain cargo truck. A Raspberry Pi 4 in the truck sends encrypted sensor readings to a server, and also guards itself against network floods. Every reading and every warehouse hand-over is also sealed on a public blockchain, so anyone can check later that the records were not changed. This repository holds all the software for the Final Year Project. There are five parts: they run on different machines but work as one system.
 
 | Part | Folder | Runs on | What it does |
 |---|---|---|---|
 | **Pi side** (truck node) | [`pi/`](pi) | Raspberry Pi 4 | `node.py` sends a reading every 5 s over CoAP, protected by EDHOC + OSCORE. `guard.py` watches UDP 5683, detects floods and blocks them in the Linux kernel (nftables) |
 | **Server side** | [`server/`](server) | laptop | `server.py` runs the EDHOC handshake, decrypts and checks every reading (rejects tampered, replayed or unencrypted ones) and stores the good ones in SQLite, and also in PostgreSQL (with a salt and its OSCORE key id + sequence number) when `DATABASE_URL` is set, for blockchain sealing by chain-core (Req3). `hop.py` is the untrusted network in between: it forwards packets but holds no key |
 | **Attacker side** | [`attacker/`](attacker) | laptop | `flood.py` sends real floods from the terminal, `attack_console.py` does the same from a web page, `attack_tests.py` runs 5 crypto attacks |
+| **Blockchain** (Req3) | [`blockchain/chain-core/`](blockchain/chain-core) | laptop + Sepolia | `seal` hashes the readings in PostgreSQL (SHA-256, salted) and seals them in RFC 6962 Merkle batches, one root per transaction; hand-overs (GATE_IN / GATE_OUT) are sealed one by one. `verify` names every edited, deleted or inserted record. Contract `CargoAnchor.sol` (Solidity, Foundry) |
 | **Web app** | [`webapp/`](webapp) | browser on the laptop | `dashboard/` shows the live readings and security counters, `attack-console/` shows the attacker and the Pi side by side |
 | shared | [`common/`](common) | both | `edhoc_creds.py`: identities and keys for the EDHOC handshake |
 
@@ -25,8 +26,12 @@ flowchart LR
     T["attacker/attack_tests.py"]
   end
   W["webapp/<br/>dashboard + attack console"]
+  P[("PostgreSQL<br/>readings + hand-overs, salted")]
+  C["blockchain/chain-core<br/>seal: Merkle batches<br/>verify: names changes"]
+  E[("Sepolia / Anvil<br/>CargoAnchor: roots only")]
   N -- "CoAP/UDP 5683, encrypted" --> H --> S
   S --> W
+  S --> P --> C -- "1 root per batch" --> E
   A -- "flood UDP 5683" --> K
   K -. "only under the limit" .-> G
   G -- "live stats :8096" --> W
@@ -62,6 +67,11 @@ nano pi/node.env                                         # HOP=<laptop IP>
 ```
 `guard.py` needs passwordless `sudo nft` (our Pi image gives the main user passwordless sudo).
 
+**Blockchain part (laptop):** needs PostgreSQL, Foundry and its own Python venv. Every step, the settings files
+(kept outside the repo, `MEHFOOZ_SECRETS`) and the demo commands are in
+[`blockchain/chain-core/README.md`](blockchain/chain-core/README.md). In short: start the database, start
+`server.py` with `DATABASE_URL` set, then `python -m chaincore.deploy` and `python -m chaincore.seal --watch`.
+
 **Keeping both machines on the same code:** commit on the laptop, then run the *Sync* task (`scripts/sync_pi.ps1`). It pushes to GitHub, and the Pi pulls the same commit and restarts its services.
 
 ## Security results (measured, see docs/RESULTS.md)
@@ -70,16 +80,23 @@ nano pi/node.env                                         # HOP=<laptop IP>
 - 5 out of 5 crypto attacks rejected: 1-bit tamper, replay, plaintext, rogue node, replay after re-key.
 - Flood at 2000 packets/s: detected after 27 ms, the firewall rule took about 48 ms to add, and 98.7 to 99.4% of the flood was dropped in the Pi's kernel. The truck kept reporting during the attack.
 
+- Blockchain (Sepolia, live Pi data): every batch costs 142,792 gas whatever its size, so bigger batches are cheaper
+  per reading but leave readings unprotected longer: 30 s batches cost 22,399 gas per reading (unprotected up to 50 s),
+  600 s batches 1,231 gas (up to 619 s). 356 of 356 sealed readings verified; every tampered record named
+  (edit, delete, insert, swap, hand-over edit). 7 contract tests and 31 Python tests pass.
+
 ## Honest limits
 
 - Sensor values are **simulated** until the hardware is fitted; only the Pi CPU temperature is real.
 - The flood rule is a fixed rate (more than 50 packets/s from one IP), so a slow attack gets under it. A machine-learning detector is planned to close that gap; it is not built yet.
 - The hop is a plain UDP relay on the laptop, not a separate device.
+- A reading can be changed before its batch is sealed, and the server holds the sealing wallet, so the blockchain shows
+  that a reading was not changed **after** sealing. Hand-overs are added from the command line until the QR phone app exists.
 - Run the attack tools only against your own devices on your own network. `flood.py` refuses public IP addresses and caps the rate at 5000 packets/s and the length at 60 s.
 
 ## Roadmap
 
 1. Cipher comparison on the Pi: AES-CCM vs ChaCha20-Poly1305 vs Ascon.
 2. ML intrusion detector on the Pi to replace the fixed flood rule.
-3. Tamper-evident log of readings (blockchain layer).
+3. ~~Tamper-evident log of readings (blockchain layer).~~ Done: `blockchain/chain-core`. Next: QR phone app for hand-overs, a public verification page.
 4. Real sensors: DS18B20, DHT22, NEO-6M GPS, door reed switches.
