@@ -34,7 +34,7 @@ Why these proportions: a real Pakistani truck is roughly 3 times as long as it i
 - A solid frame (welded square tube, or aluminium T-slot profile, or a proven wood-and-metal frame) that does not flex when lifted by two people. Your recommendation welcome.
 - Body skin as **flat or lightly curved removable panels** (so a painter can paint them separately and panels can be replaced).
 - The whole body should **lift off or open** to reach the frame and wiring.
-- Four wheels. We supply the motors **[TBD: or you supply mounts]**; leave rigid, accessible motor mounts at the rear axle and room for a battery and wiring.
+- Four wheels. We supply the motors **[TBD: or you supply mounts]** (9 Dec 2026: whether the truck drives at all is still open); leave rigid, accessible motor mounts at the rear axle and room for a battery and wiring.
 
 ## 4b. Clear acrylic sides (added 16-10-2026)
 - Both long sides of the cargo body are **clear acrylic panels** between painted posts and rails, so the compartments, shelf, sensors and wiring are visible from outside. Roof, rear panel, cab and frame stay opaque and painted.
@@ -48,11 +48,11 @@ Why these proportions: a real Pakistani truck is roughly 3 times as long as it i
 - Inside: smooth, easy to clean, one removable shelf board each.
 - **Cable-gland holes** for sensor wires (we give positions) and a small vent hole.
 - A small fan and heat-sink unit on the far wall of each compartment (we supply it).
-- A small **electronics bay** at the front of the cargo body, behind the second partition, for the Raspberry Pi and a network card, with an access hatch. **Update 9 Dec 2026:** each compartment also gets one small ESP32 board (about 5.5 x 3 cm) on its junction board.
+- A small **electronics bay** at the front of the cargo body, behind the second partition, for the Raspberry Pi and a network card, with an access hatch. **Update 9 Dec 2026:** each cargo zone also gets one small ESP32 board (about 5.5 x 3 cm) on its junction board. The 9 Dec design has 3 cargo zones (Z1, Z2, Z3); this brief still shows 2 compartments, to be settled.
 
 ## 6. Cab, hood and battery
 - Hood opens (hinge + prop or gas strut) and stays open.
-- Under the hood: the **battery sits inside the engine bay** in a recessed tray with a strap or latch. Pop the hood and **lift the pack straight out by a handle**. Room for a pack of about **[TBD] x [TBD] x [TBD] mm**. We supply connector, fuse and pack. **Update 9 Dec 2026:** the pack is a 3S3P Li-ion pack of 9 x 18650 cells with its protection board (size known once the battery shop builds it), plus a small 10,000 mAh power bank for the Raspberry Pi.
+- Under the hood: the **battery sits inside the engine bay** in a recessed tray with a strap or latch. Pop the hood and **lift the pack straight out by a handle**. Room for a pack of about **[TBD] x [TBD] x [TBD] mm**. We supply connector, fuse and pack. **Update 9 Dec 2026:** the proposed pack is a 3S3P Li-ion pack of 9 x 18650 cells with its protection board (size known once the battery shop builds it), plus a small 10,000 mAh power bank for the Raspberry Pi.
 - Cab shows seats/dashboard in simple form. A real-looking windscreen and doors (fixed is OK).
 
 ## 7. Finish (this is what makes it look good)

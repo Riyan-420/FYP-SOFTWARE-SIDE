@@ -82,7 +82,7 @@ h3 { break-after:avoid; }
 <div class="wrap">
 
 <div class="note">
-<b>How to read the status tags.</b> <span class="tag t-e">Decided</span> Arsalan said so in the planning chat. <span class="tag t-w">Proposed</span> my recommendation, not yet accepted. <span class="tag t-eo">Open</span> a question nobody has answered yet. Figures marked "estimate" are not measured on our hardware.
+<b>How to read the status tags.</b> <span class="tag t-e">Decided</span> Arsalan said so in the planning chat. <span class="tag t-w">Proposed</span> recommended, not yet agreed. <span class="tag t-eo">Open</span> a question nobody has answered yet. Figures marked "estimate" are not measured on our hardware.
 </div>
 
 <h2>1. Summary</h2>
@@ -91,7 +91,7 @@ h3 { break-after:avoid; }
 <tr><td>1</td><td>Coolers</td><td>Peltiers run only on a demo button, to show a 2 to 3 °C drop. Everything else runs all the time.</td><td><span class="tag t-e">Decided</span></td></tr>
 <tr><td>2</td><td>Truck power</td><td>The 12 V side (coolers, fans, ESP32s) runs on Li-ion cells, off the wall, for about 2 hours. The Pi has its own source (row 3).</td><td><span class="tag t-e">Decided</span></td></tr>
 <tr><td>3</td><td>Pi power</td><td>The Pi 4 runs from its own 10,000 mAh power banks, 2 of them, swapped in turn.</td><td><span class="tag t-e">Decided</span></td></tr>
-<tr><td>4</td><td>Zone nodes</td><td>ESP32 boards with Wi-Fi and Bluetooth feed sensor data to the Pi 4. Arsalan said "3 or 4"; buying 4 (3 in use, 1 spare) is my pick.</td><td><span class="tag t-e">Decided</span></td></tr>
+<tr><td>4</td><td>Zone nodes</td><td>ESP32 boards with Wi-Fi and Bluetooth feed sensor data to the Pi 4. Arsalan said "3 or 4". One per zone (3) is decided; a 4th as a spare is proposed.</td><td><span class="tag t-e">Decided</span></td></tr>
 <tr><td>5</td><td>Zone sensors</td><td>Each zone's probes, humidity sensor and door switch move from the Pi to that zone's ESP32.</td><td><span class="tag t-e">Decided</span></td></tr>
 <tr><td>6</td><td>12 V pack</td><td>One 3S3P pack (9 high-drain 18650 cells) with a 3S BMS, a 15 A main fuse and a 12.6 V charger.</td><td><span class="tag t-w">Proposed</span></td></tr>
 <tr><td>7</td><td>Cooler switching</td><td>The Z1 and Z2 ESP32s switch their own cooler, next to its heatsink probe, instead of the Pi.</td><td><span class="tag t-w">Proposed</span></td></tr>
@@ -139,7 +139,7 @@ h3 { break-after:avoid; }
 <ol>
 <li><b>3 cells in series (3S):</b> 12.6 V full, 11.1 V normal, about 9 V empty. Under the Peltier's 14.4 V limit at every charge level.</li>
 <li><b>3 groups in parallel (3P):</b> both coolers draw about 12 A, so each cell gives about 4 A. That needs high-drain cells (LG HG2, Molicel P28A, Samsung 25R).</li>
-<li><b>BMS</b> (battery management system): a guard board on the pack. It cuts charging at 4.2 V per cell, cuts the output at about 2.5 to 3 V per cell, cuts it on a short circuit or too much current, and keeps the 3 groups at the same charge. Board on the shopping list: 3S, 40 A, with balancing. I first said 25 A; Electrobes lists no 25 A board, and the 40 A one costs Rs 280. The connector also changed from XT60 to XT30, because XT60 is out of stock and XT30 is rated 30 A against our 12 A.</li>
+<li><b>BMS</b> (battery management system): a guard board on the pack. It cuts charging at 4.2 V per cell, cuts the output at about 2.5 to 3 V per cell, cuts it on a short circuit or too much current, and keeps the 3 groups at the same charge. Board on the shopping list: 3S, 40 A, with balancing. The first pick was 25 A; Electrobes lists no 25 A board, and the 40 A one costs Rs 280. The connector also changed from XT60 to XT30, because XT60 is out of stock and XT30 is rated 30 A against our 12 A.</li>
 <li><b>Charging:</b> a 12.6 V 2 A Li-ion charger into the BMS. The old 12 V supplies cannot do this. Rule: charge first, then demo, and never charge unattended. The pack is sized for both coolers at once, so it also covers one at a time.</li>
 <li><b>Build:</b> spot-welded with nickel strip by a battery shop. Never solder onto the cells.</li>
 <li><b>Cells:</b> fakes are common. All 9 must be the same model and at the same charge level. A real 18650 weighs 43 to 48 g.</li>
@@ -158,15 +158,15 @@ Power bank (5 V 3 A, USB-C) → Pi 4 → GPS, clock, motion sensor, OLED, LEDs, 
 
 <h3>2.6 Parts that change</h3>
 <ol>
-<li><b>Return</b> <span class="tag t-w">Proposed</span>: 2 × 12 V 10 A wall supplies (they cannot charge lithium), and the power strip (a DC switch replaces it). <b>This changes my earlier advice</b> to keep them for bench work: they have no job on the truck, and returning them pays for most of the Electrobes order.</li>
+<li><b>Return</b> <span class="tag t-w">Proposed</span>: 2 × 12 V 10 A wall supplies (they cannot charge lithium), and the power strip (a DC switch replaces it). <b>This changes the earlier advice</b> to keep them for bench work: they have no job on the truck, and returning them pays for most of the Electrobes order.</li>
 <li><b>Keep for desk work:</b> the Pi's USB-C 5.1 V 3 A supply.</li>
 <li><b>Everything else stays.</b> The Peltiers, fans, MOSFET modules, 32 V blade fuses and 1.5 mm² wire all work from 9 to 12.6 V.</li>
 <li>Full list, prices and shops: see <i>Li-ion Shopping List.pdf</i>.</li>
 </ol>
 
 <h2>3. ESP32 zone nodes</h2>
-<h3>3.1 The boards <span class="tag t-e">Decided</span></h3>
-<p>Arsalan, 9 Dec: "3 esp32's they feed sensor and data to r.pi4", then "3 or 4 esp32 with wifi and bluettoth". My pick: buy 4 ESP32 WROOM-32 dev boards, one each for Z1, Z2 and Z3, and one spare.</p>
+<h3>3.1 The boards <span class="tag t-e">Decided</span> <span class="tag t-w">Spare: Proposed</span></h3>
+<p>Arsalan, 9 Dec: "3 esp32's they feed sensor and data to r.pi4", then "3 or 4 esp32 with wifi and bluettoth". Proposed: buy 4 ESP32 WROOM-32 dev boards, one each for Z1, Z2 and Z3, and one spare.</p>
 <p>Cost to keep in mind: the ESP32s add a firmware job (C or MicroPython) for whoever builds the sensors, and they do not change the results for RQ1, RQ2 or RQ3.</p>
 <div class="scroll"><table>
 <tr><th>Item</th><th>Value</th></tr>
@@ -289,7 +289,7 @@ Power bank (5 V 3 A, USB-C) → Pi 4 → GPS, clock, motion sensor, OLED, LEDs, 
 <li>Hop capture on a Windows laptop: a Windows capture tool, or run the hop on Linux?</li>
 </ol>
 
-<footer>Prepared 9 Dec 2026 from the planning chat of the same day. Sources: TEC1-12706 datasheet (HB), Espressif ESP32 datasheet, Electrobes product pages, FYP PART LIST (7 Dec 2026).</footer>
+<footer>Mehfooz Cargo, 9 Dec 2026. Sources: TEC1-12706 datasheet (HB), Espressif ESP32 datasheet, Electrobes product pages, FYP PART LIST (7 Dec 2026).</footer>
 </div>
 
 </body></html>

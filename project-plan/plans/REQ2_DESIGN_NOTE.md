@@ -21,7 +21,7 @@ The Pi 4 runs our lab truck node (the source of all real traffic) and times the 
 1. **Truck node** (Pi): one encrypted reading every few seconds, with lab flags for jitter, outages, buffering and frequent re-keys.
 2. **Hop** (laptop): forwards packets and writes one line per packet. The line holds headers only: size, CoAP type and code, message ID, token, option list, OSCORE sequence number and key ID. Never payload bytes.
 3. **Server** (same laptop): decrypts and checks every reading, and writes one line per verdict (accepted, tampered, replayed, no session, and so on). Used only for the "full data" comparison.
-4. **Capture** (Mac, `tcpdump`): headers only, lab subnet only. Needed to see port scans, which never reach the hop's CoAP port.
+4. **Capture** (`tcpdump` on the Mac today; on the hop machine once the hop gets its own laptop, see the 9 Dec update): headers only, lab subnet only. Needed to see port scans, which never reach the hop's CoAP port.
 5. **Windows:** packet lines become windows of 5, 10 or 30 seconds, moved every second.
 6. **Features:** one shared module for training and for live use.
 7. **Detectors:** rules, then the chosen model. An alert goes to the dashboard.

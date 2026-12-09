@@ -12,15 +12,16 @@ The truck moves off wall power. Full note with figures, wiring and status tags:
 2. The 12 V side (coolers, fans, ESP32s) runs on Li-ion cells, off the wall.
 3. The Pi 4 runs on its own 10,000 mAh power banks, 2 of them, swapped in turn.
 4. One ESP32 board with Wi-Fi and Bluetooth per cargo zone (Z1, Z2, Z3) reads that zone's probes, humidity sensor and
-   door switch and feeds the data to the Pi. 4 boards are on the 10 Dec shopping list: 3 in use, 1 spare.
+   door switch and feeds the data to the Pi.
 
 **Proposed**
 
-1. A 3S3P pack (9 high-drain 18650 cells, 9 to 12.6 V) with a 3S 40 A BMS, a 15 A main fuse, a DC main switch and a
+1. Buy a 4th ESP32 as a spare (on the 10 Dec shopping list).
+2. A 3S3P pack (9 high-drain 18650 cells, 9 to 12.6 V) with a 3S 40 A BMS, a 15 A main fuse, a DC main switch and a
    12.6 V charger.
-2. The Z1 and Z2 ESP32s switch their own cooler through the existing MOSFET modules.
-3. Hop and server on two separate laptops, with the Wi-Fi router as the network between truck and hop.
-4. Return the two 12 V 10 A wall supplies and the power strip (they cannot charge lithium and have no job on the truck).
+3. The Z1 and Z2 ESP32s switch their own cooler through the existing MOSFET modules.
+4. Hop and server on two separate laptops, with the Wi-Fi router as the network between truck and hop.
+5. Return the two 12 V 10 A wall supplies and the power strip (they cannot charge lithium and have no job on the truck).
 
 **Open:** ESP32 to Pi link, power bank swap, blocking at the hop, driving demo, hop capture tool on Windows.
 

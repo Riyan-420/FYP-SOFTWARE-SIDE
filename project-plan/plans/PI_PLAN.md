@@ -158,7 +158,7 @@ Blockchain hash anchoring (Req3) comes after this works.
 
 For the Pi itself:
 
-- **Power (decided):** 2 x 10,000 mAh power banks with a steady 5 V 3 A USB-C output, swapped in turn. A swap reboots the Pi (open: accept it, or use a pass-through bank). Check `vcgencmd get_throttled` = `0x0` on each bank. The 5.1 V 3 A USB-C wall supply stays for desk work.
+- **Power (decided):** 2 x 10,000 mAh power banks that hold a steady 5.1 V at 3 A on USB-C, swapped in turn. A swap reboots the Pi (open: accept it, or use a pass-through bank). Check `vcgencmd get_throttled` = `0x0` on each bank. The 5.1 V 3 A USB-C wall supply stays for desk work.
 - **Sensors (decided):** zone sensors move to one ESP32 per zone; the Pi keeps GPS, clock, motion sensor, OLED, LEDs, buzzer, bay lid switch and the outside-air probe.
 - **Hop (proposed):** hop and server on two separate laptops, the router as the network. Still one Pi.
 

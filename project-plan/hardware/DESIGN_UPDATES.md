@@ -13,7 +13,7 @@ Printable version: [Design Updates 9 Dec.pdf](Design%20Updates%209%20Dec.pdf).
 | 1 | Coolers | Peltiers run only on a demo button, to show a 2 to 3 °C drop. Everything else runs all the time. | Decided |
 | 2 | Truck power | The 12 V side (coolers, fans, ESP32s) runs on Li-ion cells, off the wall, for about 2 hours. The Pi has its own source (row 3). | Decided |
 | 3 | Pi power | The Pi 4 runs from its own 10,000 mAh power banks, 2 of them, swapped in turn. | Decided |
-| 4 | Zone nodes | ESP32 boards with Wi-Fi and Bluetooth feed sensor data to the Pi 4. Arsalan said "3 or 4"; 4 are on the list (3 in use, 1 spare). | Decided |
+| 4 | Zone nodes | ESP32 boards with Wi-Fi and Bluetooth feed sensor data to the Pi 4. Arsalan said "3 or 4". One per zone (3) is decided; a 4th as a spare is proposed. | Decided |
 | 5 | Zone sensors | Each zone's probes, humidity sensor and door switch move from the Pi to that zone's ESP32. | Decided |
 | 6 | 12 V pack | One 3S3P pack (9 high-drain 18650 cells) with a 3S BMS, a 15 A main fuse and a 12.6 V charger. | Proposed |
 | 7 | Cooler switching | The Z1 and Z2 ESP32s switch their own cooler, next to its heatsink probe, instead of the Pi. | Proposed |
@@ -108,10 +108,10 @@ they can stay apart.
 
 ## 3. ESP32 zone nodes
 
-### 3.1 The boards (Decided)
+### 3.1 The boards (Decided, spare Proposed)
 
-Arsalan, 9 Dec: "3 esp32's they feed sensor and data to r.pi4", then "3 or 4 esp32 with wifi and bluettoth". On the
-list: 4 ESP32 WROOM-32 dev boards, one each for Z1, Z2 and Z3, and one spare.
+Arsalan, 9 Dec: "3 esp32's they feed sensor and data to r.pi4", then "3 or 4 esp32 with wifi and bluettoth". Proposed:
+buy 4 ESP32 WROOM-32 dev boards, one each for Z1, Z2 and Z3, and one spare.
 
 Cost to keep in mind: the ESP32s add a firmware job (C or MicroPython) for whoever builds the sensors, and they do not
 change the results for Req1, Req2 or Req3.
