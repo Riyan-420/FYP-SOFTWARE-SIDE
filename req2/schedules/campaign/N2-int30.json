@@ -1,0 +1,6 @@
+{
+ "scenario": "N2-int30",
+ "duration_s": 1800,
+ "node_args": "--interval 30",
+ "events": []
+}

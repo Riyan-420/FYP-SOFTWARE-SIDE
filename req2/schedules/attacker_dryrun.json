@@ -1,0 +1,7 @@
+{"note": "Phase 5 dry run on the Pi: one episode per external class, run with an A-external hop session",
+ "episodes": [
+  {"wait": 120, "cls": "flood", "variant": "pulsing", "seconds": 60},
+  {"wait": 60, "cls": "spoof", "variant": "plaintext", "seconds": 60},
+  {"wait": 60, "cls": "scan", "variant": "coap_probe", "seconds": 30},
+  {"wait": 60, "cls": "flood", "variant": "multi", "seconds": 30}
+ ]}

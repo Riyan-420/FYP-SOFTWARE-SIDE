@@ -1,0 +1,3 @@
+{"note": "capture check: TCP scans only tcpdump can see", "episodes": [
+ {"wait": 90, "cls": "scan", "variant": "tcp_fast", "seconds": 30},
+ {"wait": 30, "cls": "scan", "variant": "udp_fast", "seconds": 30}]}

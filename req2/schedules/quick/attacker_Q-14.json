@@ -1,0 +1,23 @@
+{
+ "note": "Pi attacker, started with the hop session",
+ "episodes": [
+  {
+   "wait": 60,
+   "cls": "flood",
+   "variant": "pulsing",
+   "seconds": 30
+  },
+  {
+   "wait": 40,
+   "cls": "scan",
+   "variant": "udp_fast",
+   "seconds": 20
+  },
+  {
+   "wait": 40,
+   "cls": "spoof",
+   "variant": "plaintext",
+   "seconds": 30
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "scenario": "A-tampering",
+ "duration_s": 600,
+ "node_args": "--interval 5 --jitter 0.2",
+ "events": [
+  {
+   "at": 180,
+   "action": "tamper",
+   "class": "tampering",
+   "variant": "bitflip-k1",
+   "count": 1,
+   "every": 25,
+   "spread": 5
+  },
+  {
+   "at": 400,
+   "action": "tamper",
+   "class": "tampering",
+   "variant": "bitflip-k5",
+   "count": 5,
+   "every": 15,
+   "spread": 4
+  }
+ ]
+}

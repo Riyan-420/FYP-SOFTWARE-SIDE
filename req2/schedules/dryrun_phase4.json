@@ -1,0 +1,8 @@
+{"scenario": "dry4-normal-tamper-replay", "duration_s": 1800,
+ "node_args": "--interval 5 --jitter 0.2 --rekey-every 20 --buffer --outage-every 900 --outage-s 60",
+ "events": [
+  {"at": 420, "action": "tamper", "class": "tampering", "variant": "bitflip", "count": 3, "every": 20, "spread": 3},
+  {"at": 1080, "action": "replay", "class": "replay", "variant": "same-session", "count": 3, "every": 20, "spread": 3},
+  {"at": 1140, "action": "replay_old", "class": "replay", "variant": "old-session", "count": 2, "every": 20, "spread": 3},
+  {"at": 1500, "action": "restart_server", "class": "normal", "variant": "server-restart", "down_s": 5}
+ ]}

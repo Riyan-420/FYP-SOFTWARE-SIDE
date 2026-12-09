@@ -1,0 +1,25 @@
+{
+ "scenario": "A-replay",
+ "duration_s": 600,
+ "node_args": "--interval 5 --rekey-every 20",
+ "events": [
+  {
+   "at": 180,
+   "action": "replay",
+   "class": "replay",
+   "variant": "same-session",
+   "count": 3,
+   "every": 30,
+   "spread": 8
+  },
+  {
+   "at": 400,
+   "action": "replay_old",
+   "class": "replay",
+   "variant": "old-session",
+   "count": 2,
+   "every": 20,
+   "spread": 5
+  }
+ ]
+}

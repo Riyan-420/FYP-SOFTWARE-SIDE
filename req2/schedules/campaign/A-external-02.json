@@ -1,0 +1,6 @@
+{
+ "scenario": "A-external",
+ "duration_s": 600,
+ "node_args": "--interval 10 --jitter 0.2",
+ "events": []
+}

@@ -1,0 +1,27 @@
+{
+ "scenario": "A-drop_delay",
+ "duration_s": 600,
+ "node_args": "--interval 5",
+ "events": [
+  {
+   "at": 180,
+   "action": "drop",
+   "class": "drop_delay",
+   "variant": "drop-p0.5",
+   "body": {
+    "p": 0.5,
+    "seconds": 150
+   }
+  },
+  {
+   "at": 400,
+   "action": "delay",
+   "class": "drop_delay",
+   "variant": "delay-2000ms",
+   "body": {
+    "ms": 2000,
+    "seconds": 150
+   }
+  }
+ ]
+}

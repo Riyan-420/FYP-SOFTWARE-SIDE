@@ -1,0 +1,45 @@
+{
+ "scenario": "Q-mixed-04",
+ "duration_s": 600,
+ "node_args": "--interval 10 --jitter 0.2",
+ "events": [
+  {
+   "at": 260,
+   "action": "tamper",
+   "class": "tampering",
+   "variant": "bitflip",
+   "count": 2,
+   "every": 12,
+   "spread": 2
+  },
+  {
+   "at": 360,
+   "action": "replay",
+   "class": "replay",
+   "variant": "same-session",
+   "count": 1,
+   "every": 12,
+   "spread": 2
+  },
+  {
+   "at": 460,
+   "action": "drop",
+   "class": "drop_delay",
+   "variant": "drop-p0.2",
+   "body": {
+    "p": 0.2,
+    "seconds": 40
+   }
+  },
+  {
+   "at": 510,
+   "action": "delay",
+   "class": "drop_delay",
+   "variant": "delay-2000ms",
+   "body": {
+    "ms": 2000,
+    "seconds": 40
+   }
+  }
+ ]
+}

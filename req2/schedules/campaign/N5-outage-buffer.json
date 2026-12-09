@@ -1,0 +1,6 @@
+{
+ "scenario": "N5-outage-buffer",
+ "duration_s": 1800,
+ "node_args": "--interval 5 --jitter 0.2 --buffer --outage-every 600 --outage-s 90",
+ "events": []
+}

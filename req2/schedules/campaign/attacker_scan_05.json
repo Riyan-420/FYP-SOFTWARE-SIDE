@@ -1,0 +1,17 @@
+{
+ "note": "run on the attacker laptop at the start of an A-external hop session",
+ "episodes": [
+  {
+   "wait": 180,
+   "cls": "scan",
+   "variant": "tcp_slow",
+   "seconds": 60
+  },
+  {
+   "wait": 120,
+   "cls": "scan",
+   "variant": "tcp_fast",
+   "seconds": 60
+  }
+ ]
+}

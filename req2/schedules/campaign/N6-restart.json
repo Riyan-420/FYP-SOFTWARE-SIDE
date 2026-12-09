@@ -1,0 +1,21 @@
+{
+ "scenario": "N6-restart",
+ "duration_s": 1800,
+ "node_args": "--interval 5 --jitter 0.2",
+ "events": [
+  {
+   "at": 540,
+   "action": "restart_server",
+   "class": "normal",
+   "variant": "server-restart",
+   "down_s": 5
+  },
+  {
+   "at": 1260,
+   "action": "restart_server",
+   "class": "normal",
+   "variant": "server-restart",
+   "down_s": 20
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "note": "run on the attacker laptop at the start of an A-external hop session",
+ "episodes": [
+  {
+   "wait": 180,
+   "cls": "spoof",
+   "variant": "rogue",
+   "seconds": 120
+  },
+  {
+   "wait": 120,
+   "cls": "spoof",
+   "variant": "plaintext",
+   "seconds": 120
+  }
+ ]
+}

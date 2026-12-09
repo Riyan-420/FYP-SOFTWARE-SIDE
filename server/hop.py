@@ -13,9 +13,12 @@ Listens on 0.0.0.0:5683 (truck node), forwards to 127.0.0.1:5684 (server).
 Status/controls on http://127.0.0.1:8081 (used by the dashboard).
 Run:  .venv\\Scripts\\python server\\hop.py
 """
+import argparse
 import asyncio
+import json
 import logging
 import os
+import random
 import time
 from collections import deque, defaultdict
 
@@ -78,7 +81,16 @@ def parse_oscore_option(v: bytes) -> dict:
 
 
 class Hop:
-    def __init__(self):
+    def __init__(self, log_file=None, idle_s=None):
+        # Req2 lab options, both off by default (then the hop behaves exactly as before):
+        # log_file: one JSON line per datagram the hop sees (headers only, never payload bytes)
+        # idle_s: close upstream sockets unused for this long (many-sender attacks open one each)
+        self.logf = open(log_file, "a", encoding="utf-8", buffering=1) if log_file else None
+        self.idle_s = idle_s
+        self.last_used = {}
+        self.detector = None   # Req2 live detector, set in main() only with --detector
+        # Req2 lab: drop/delay on the link just before the hop (set through /drop and /delay)
+        self.drop_p, self.drop_until, self.delay_ms, self.delay_until = 0.0, 0.0, 0, 0.0
         self.front = None                       # transport facing the truck node
         self.upstreams = {}                     # node addr -> transport to server
         self.packets = deque(maxlen=40)         # what the hop saw
@@ -95,6 +107,12 @@ class Hop:
         p.update({"t": time.time(), "dir": direction, "src": f"{src[0]}:{src[1]}", "note": note})
         self.packets.append(p)
         self.counts[direction] += 1
+        if self.logf or self.detector:
+            rec = {k: v for k, v in p.items() if k != "payload_head"}
+            if self.logf:
+                self.logf.write(json.dumps(rec, separators=(",", ":")) + "\n")
+            if self.detector:
+                self.detector.add(rec)
 
     def check_flood(self, src):
         q, now = self.rate[src[0]], time.time()
@@ -108,9 +126,22 @@ class Hop:
         self.alerts.append({"t": time.time(), "kind": kind, "detail": detail})
         log.warning("ALERT %s: %s", kind, detail)
 
+    def mark(self, note, addr, data):
+        """Ground truth for a packet the hop never saw (dropped before it): log only, never a feature."""
+        if self.logf:
+            self.logf.write(json.dumps({"t": time.time(), "dir": "link-attack", "src": f"{addr[0]}:{addr[1]}",
+                                        "bytes": len(data), "note": note}, separators=(",", ":")) + "\n")
+
     async def from_node(self, data, addr):
         self.check_flood(addr)
         note = ""
+        now = time.time()
+        if now < self.drop_until and random.random() < self.drop_p:
+            self.mark(f"DROPPED on the link before the hop (p={self.drop_p})", addr, data)
+            return
+        if now < self.delay_until and self.delay_ms:
+            await asyncio.sleep(self.delay_ms / 1000)
+            note = f"DELAYED on the link before the hop ({self.delay_ms} ms)"
         if self.tamper_next and len(data) > 8 and b"\xff" in data:
             pos = len(data) - 1 - 3          # inside the encrypted part (last 8 bytes = auth tag)
             data = data[:pos] + bytes([data[pos] ^ 0x01]) + data[pos + 1:]
@@ -129,11 +160,22 @@ class Hop:
             up, _ = await loop.create_datagram_endpoint(
                 lambda: _Back(self, addr), remote_addr=SERVER)
             self.upstreams[addr] = up
+        if self.idle_s:
+            self.last_used[addr] = time.monotonic()
         up.sendto(data)
 
     def from_server(self, data, node_addr):
         self.see("server->node", SERVER, data)
         self.front.sendto(data, node_addr)
+
+    async def reap_idle(self):
+        """Close upstream sockets that have been idle longer than idle_s (lab option)."""
+        while True:
+            await asyncio.sleep(30)
+            now = time.monotonic()
+            for addr in [a for a, t in self.last_used.items() if now - t > self.idle_s]:
+                self.upstreams.pop(addr).close()
+                del self.last_used[addr]
 
     async def replay(self, old_session=False):
         pick = self.last_request
@@ -208,13 +250,52 @@ def make_web(hop):
     app.router.add_post("/tamper", tamper)
     app.router.add_post("/replay", replay)
     app.router.add_post("/replay_old", replay_old)
+
+    async def drop(req):   # Req2 lab: {"p": 0.2, "seconds": 180}
+        b = await req.json()
+        hop.drop_p, hop.drop_until = float(b.get("p", 0.2)), time.time() + float(b.get("seconds", 60))
+        hop.alert("attack-demo", f"link drops {hop.drop_p:.0%} of requests for {b.get('seconds', 60)} s")
+        return web.json_response({"ok": True, "msg": f"dropping p={hop.drop_p}"})
+
+    async def delay(req):  # Req2 lab: {"ms": 2000, "seconds": 180}
+        b = await req.json()
+        hop.delay_ms, hop.delay_until = int(b.get("ms", 2000)), time.time() + float(b.get("seconds", 60))
+        hop.alert("attack-demo", f"link delays requests by {hop.delay_ms} ms for {b.get('seconds', 60)} s")
+        return web.json_response({"ok": True, "msg": f"delaying {hop.delay_ms} ms"})
+
+    app.router.add_post("/drop", drop)
+    app.router.add_post("/delay", delay)
     return app
 
 
 async def main():
+    ap = argparse.ArgumentParser(description="Mehfooz Cargo untrusted hop")
+    ap.add_argument("--log-file", help="Req2 lab: append one JSON line per datagram (headers only)")
+    ap.add_argument("--detector", help="Req2: folder with detector.joblib + detector_card.json (+ rules.joblib)")
+    ap.add_argument("--alert-log", help="Req2: append live alerts here (with --detector)")
+    ap.add_argument("--capture-file", help="Req2: tcpdump text output to read live (models with capture features)")
+    ap.add_argument("--idle-close", type=float, default=300.0,
+                    help="Req2 lab, with --log-file: close upstream sockets idle this many seconds")
+    args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    hop = Hop()
+    hop = Hop(args.log_file, args.idle_close if args.log_file else None)
     loop = asyncio.get_running_loop()
+    if hop.idle_s:
+        asyncio.ensure_future(hop.reap_idle())
+    if args.detector:
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # repo root, for req2
+        from req2.live import LiveDetector
+        hop.detector = LiveDetector(args.detector, args.alert_log, args.capture_file)
+        log.info("Req2 live detector on: %s, window %g s", hop.detector.card["model"], hop.detector.w)
+
+        async def detect_loop():
+            while True:
+                await asyncio.sleep(1.0)
+                for a in hop.detector.tick():
+                    hop.alerts.append(a)
+                    log.warning("ALERT %s: %s", a["kind"], a["detail"])
+        asyncio.ensure_future(detect_loop())
     await loop.create_datagram_endpoint(lambda: _Front(hop), local_addr=LISTEN)
     runner = web.AppRunner(make_web(hop))
     await runner.setup()

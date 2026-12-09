@@ -1,0 +1,17 @@
+{
+ "note": "run on the attacker laptop at the start of an A-external hop session",
+ "episodes": [
+  {
+   "wait": 180,
+   "cls": "flood",
+   "variant": "random_low",
+   "seconds": 60
+  },
+  {
+   "wait": 120,
+   "cls": "flood",
+   "variant": "fast",
+   "seconds": 60
+  }
+ ]
+}

@@ -6,6 +6,7 @@
 
 Run:  .venv\\Scripts\\python server\\server.py
 """
+import argparse
 import asyncio
 import json
 import logging
@@ -36,7 +37,9 @@ log = logging.getLogger("mehfooz.server")
 
 
 class State:
-    def __init__(self):
+    def __init__(self, verdict_log=None):
+        # Req2 lab option (off by default): one JSON line per server verdict
+        self.vlog = open(verdict_log, "a", encoding="utf-8", buffering=1) if verdict_log else None
         self.readings = deque(maxlen=200)
         self.counts = {"accepted": 0, "tampered": 0, "replayed": 0, "undecodable": 0,
                        "unprotected": 0, "echo_challenge": 0, "edhoc_ok": 0, "edhoc_failed": 0,
@@ -50,6 +53,11 @@ class State:
     def event(self, kind, detail):
         self.events.append({"t": time.time(), "kind": kind, "detail": detail})
         log.warning("%s: %s", kind, detail)
+        self.verdict(kind)
+
+    def verdict(self, kind, **data):
+        if self.vlog:
+            self.vlog.write(json.dumps({"t": time.time(), "verdict": kind, **data}, separators=(",", ":")) + "\n")
 
 
 def count_security(state, creds):
@@ -143,6 +151,8 @@ class LogResource(resource.Resource):
         entry = {"rx": now, "reading": reading, "plain_bytes": len(request.payload)}
         self.state.readings.append(entry)
         self.state.counts["accepted"] += 1
+        r = reading if isinstance(reading, dict) else {}
+        self.state.verdict("accepted", seq=r.get("seq"), ts=r.get("ts"), plain_bytes=len(request.payload))
         self.state.db.execute("INSERT INTO readings VALUES (?,?,?)",
                               (now, len(request.payload), json.dumps(reading)))
         self.state.db.commit()
@@ -186,7 +196,10 @@ def make_web(state):
 async def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     logging.getLogger("aiohttp.access").setLevel(logging.WARNING)
-    state = State()
+    ap = argparse.ArgumentParser(description="Mehfooz Cargo server")
+    ap.add_argument("--verdict-log", help="Req2 lab: append one JSON line per accept/reject verdict")
+    args = ap.parse_args()
+    state = State(args.verdict_log)
     await start_coap(state)
     runner = web.AppRunner(make_web(state))
     await runner.setup()

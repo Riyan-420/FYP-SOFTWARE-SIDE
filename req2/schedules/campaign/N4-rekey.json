@@ -1,0 +1,6 @@
+{
+ "scenario": "N4-rekey",
+ "duration_s": 1800,
+ "node_args": "--interval 5 --rekey-every 20",
+ "events": []
+}
